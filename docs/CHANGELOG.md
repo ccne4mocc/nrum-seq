@@ -2,7 +2,8 @@
 
 ## 1.0.3 — UI polish
 
-- Fixed the edit-mode picker: the outside-click catcher no longer closes it before HIT, PROB, ACC or CLR can be selected.
+- Fixed the edit-mode picker: the outside-click catcher no longer closes it before HIT, PROB, ACC or
+  CLR can be selected, and the menu is tall enough for all eight options.
 - The LFO rack and modulation matrix are hidden pending a rework of that UI. The LFO parameters,
   links and audio path are unchanged, and existing project links keep modulating.
 - `probability` is applied exactly once, in the shared post-generation pass. Bernoulli, African
