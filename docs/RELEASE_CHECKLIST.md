@@ -47,8 +47,8 @@ Run this against a clean checkout of the release commit. Record host/API/OS resu
 
 - [ ] VST3 editor does not appear in REAPER bridge mode on Windows; run unbridged.
 - [ ] No real Windows hardware or macOS build has been verified unless this release says so.
-- [ ] MIDI export uses the process working directory by default; there is no host project-path
-      API.
+- [ ] MIDI export defaults to `~/Music/nrum-seq` (`%USERPROFILE%\Music\nrum-seq` on Windows);
+      there is no host project-path API.
 - [ ] The plug-in is a MIDI generator effect and needs an instrument after it.
 - [ ] Runtime LFO modulation is not written back to host parameters or MIDI export.
 

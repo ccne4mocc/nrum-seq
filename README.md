@@ -124,7 +124,7 @@ full mapping, derivation and view geometry live in
 
 ## Build
 
-Requirements: Rust 1.88 or newer, a C/C++ build toolchain, and the usual Slint windowing
+Requirements: Rust 1.90 or newer, a C/C++ build toolchain, and the usual Slint windowing
 dependencies on Linux.
 
 ```sh
@@ -157,7 +157,7 @@ rustup target add x86_64-pc-windows-msvc
 cargo xtask bundle nrum-seq --release --target x86_64-pc-windows-msvc
 ```
 
-MSVC builds are not verified on a real Windows system. The `Bundles` workflow builds Linux and
+MSVC builds are not verified on a real Windows system. The `Build` workflow builds Linux and
 Windows artifacts on `v*` tags and can also be dispatched manually from GitHub Actions.
 
 ## Compatibility
@@ -174,8 +174,9 @@ Sessions created with the old `com.ndrum.ndrum` / `nDrum` IDs must replace the p
   Windows. REAPER's bridged VST3 editor path is a known failure mode; run unbridged.
 - macOS is not configured.
 - Fixed UI size (860×768), with no separate scaling preference.
-- MIDI export writes one loop and uses the plug-in process working directory, not the DAW
-  project path.
+- MIDI export writes one loop into `~/Music/nrum-seq` (`%USERPROFILE%\Music\nrum-seq` on
+  Windows) by default; the folder is editable in Settings and stored with the user settings.
+  There is no host project-path API.
 - Microtiming is step-wide and only positive delays are scheduled. Ratchets are capped at four.
 
 ## Project layout

@@ -55,7 +55,14 @@ nrum seq emits MIDI from `process()` and declares note output. Settings can also
 
 `src/midi_export.rs` writes a format-0 Standard MIDI File at 480 PPQ on zero-based channel 9 (MIDI channel 10). The editor snapshots `DrumParams` through the same `gen_params()`/`generate()` path as the preview, then flattens one complete loop: enabled lanes only, lane notes and velocities, accent, gate and swing. Tempo comes from the last host tempo stored in `Shared::tempo_bits`, falling back to 120 BPM when the host has not reported one. Note-offs sort before note-ons at the same tick, so a retrigger cannot cut the incoming note.
 
-The writer allocates a `Vec` for the track and event list; it is editor-only and never called from `process()`. The export folder is typed in Settings, stored in user-global settings, created if missing, and opened with `xdg-open`/`open`/`explorer` after a successful write. Because CLAP/VST3 expose no project-path API, the first-run default is the host process working directory.
+The writer allocates a `Vec` for the track and event list; it is editor-only and never called
+from `process()`. The export folder is typed in Settings, stored in user-global settings, created
+if missing, and opened with `xdg-open`/`open`/`explorer` after a successful write. An empty
+setting follows a writable per-user default (`~/Music/nrum-seq`, `%USERPROFILE%\Music\nrum-seq`
+on Windows); a stored path equal to the current process working directory (the value 1.0.x
+persisted on close) is treated as unset, and a folder that cannot be written falls back to the
+per-user default and then the system temp folder. Because CLAP/VST3 expose no project-path API,
+the host process working directory is never used as a default.
 
 ## Parameters
 
@@ -75,7 +82,7 @@ The writer allocates a `Vec` for the track and event list; it is editor-only and
 Two independent mechanisms, deliberately:
 
 - **Project state** is owned by the host. `GuiContext::get_state`/`set_state` serialise every parameter plus any `#[persist]` field (`variation`, `lfo1_links`…`lfo4_links`, and `edit_overlay`), so mode, pattern settings, lane routing, LFO links and manual step edits all travel with the DAW project. `edit_overlay` is stored as a sparse list of edited cells; see `EDIT_OVERLAY.md`.
-- **User-global settings** live in `src/globals.rs` and are written to `$XDG_CONFIG_HOME/nrum-seq/settings.json`, falling back to `$HOME/.config/nrum-seq/settings.json` when `XDG_CONFIG_HOME` is unset or empty (`%APPDATA%` on Windows). If neither a config home nor `HOME` is resolvable — a host launched from a bare systemd unit — settings do not persist rather than the editor failing. Only preferences that should follow the user across projects belong here: the colour theme, the editor scale and the MIDI export folder. Loaded at editor open and applied over the host's state, so a project cannot pin a palette; written on a 750 ms debounce and forced once when the editor closes.
+- **User-global settings** live in `src/globals.rs` and are written to `$XDG_CONFIG_HOME/nrum-seq/settings.json`, falling back to `$HOME/.config/nrum-seq/settings.json` when `XDG_CONFIG_HOME` is unset or empty (`%APPDATA%` on Windows). If neither a config home nor `HOME` is resolvable — a host launched from a bare systemd unit — settings do not persist rather than the editor failing. Only preferences that should follow the user across projects belong here: the colour theme, the editor scale and the MIDI export folder. The export folder stays unset unless the user chooses one, so it follows the per-user default. Loaded at editor open and applied over the host's state, so a project cannot pin a palette; written on a 750 ms debounce and forced once when the editor closes.
 
 The consequence of theme being global is that host automation of `theme` will not survive an editor reopen. That is an accepted trade-off for a cosmetic setting.
 
