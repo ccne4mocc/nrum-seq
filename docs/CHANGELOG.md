@@ -1,15 +1,6 @@
 # Changelog
 
-## 1.0.2 — MIDI export folder fix
-
-- MIDI export defaults to a writable per-user folder (`~/Music/nrum-seq`, or
-  `%USERPROFILE%\Music\nrum-seq` on Windows) instead of the host process working directory. The
-  folder is editable in Settings and stored in the user settings file; custom saved folders are
-  preserved, a saved value that only repeats the legacy working directory is treated as unset, and
-  a folder that cannot be written falls back to the per-user default and then the system temp
-  folder.
-
-## Unreleased — UI polish
+## 1.0.3 — UI polish
 
 - The LFO rack and modulation matrix are hidden pending a rework of that UI. The LFO parameters,
   links and audio path are unchanged, and existing project links keep modulating.
@@ -33,6 +24,19 @@
   the larger targets and the matrix gains height.
 - A focused control shows its hint in the status strip, so the instructions no longer require a
   mouse.
+- Generate has one authored bloom animation, and a closed Settings drawer leaves the tab order.
+- The matrix and the drawing are linked by a signal x-ray: a matrix step highlights the matching
+  drawing mark, and a drawing mark highlights its matrix cell.
+- Added `PRODUCT.md` and `DESIGN.md` to document the product intent and visual system.
+
+## 1.0.2 — MIDI export folder fix
+
+- MIDI export defaults to a writable per-user folder (`~/Music/nrum-seq`, or
+  `%USERPROFILE%\Music\nrum-seq` on Windows) instead of the host process working directory. The
+  folder is editable in Settings and stored in the user settings file; custom saved folders are
+  preserved, a saved value that only repeats the legacy working directory is treated as unset, and
+  a folder that cannot be written falls back to the per-user default and then the system temp
+  folder.
 
 ## 1.0.1 — Documentation release
 

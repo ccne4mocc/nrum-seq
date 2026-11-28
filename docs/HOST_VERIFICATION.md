@@ -6,13 +6,13 @@ combination. Everything else is **untested**, even when the plug-in bundles and 
 
 ## Build under test
 
-- Version: 1.0.2
+- Version: 1.0.3
 - Bundles: `target/bundled/nrum-seq.clap`, `target/bundled/nrum-seq.vst3`
 - Build command: `cargo xtask bundle nrum-seq --release`
 - Date: 2026-11-28
 
-The automated checks below were re-run for 1.0.2. The manual host rows below were recorded against
-the 1.0.0 code and have not been re-run for 1.0.2. Each manual row carries the date it was run, and
+The automated checks below were re-run for 1.0.3. The manual host rows below were recorded against
+the 1.0.0 code and have not been re-run for 1.0.3. Each manual row carries the date it was run, and
 the Windows rows refer to the MinGW cross-built bundle. The `Build` workflow uploads an MSVC
 build instead, which has not been loaded in any host.
 
@@ -20,7 +20,7 @@ build instead, which has not been loaded in any host.
 
 | Check | Result | Notes |
 |---|---|---|
-| `cargo test --lib` | **pass** | 245 passed, 2 ignored (2026-11-28, Rust 1.99). |
+| `cargo test --lib` | **pass** | 251 passed, 4 ignored (2026-11-28, Rust 1.99). |
 | Carla CLAP discovery | **pass** | `carla-discovery-native CLAP target/bundled/nrum-seq.clap` reports name `nrum seq`, label `com.nrumseq.nrumseq`, category `utility`, and the expected CLAP extensions (`clap.gui`, `clap.params`, `clap.latency`, …). |
 | Carla VST3 discovery | **pass** | `carla-discovery-native VST3 target/bundled/nrum-seq.vst3` reports name `nrum seq`, label, maker and 84 input parameters. Requires the pinned nice-plug fork that defers activation until `setupProcessing()`. |
 | CLAP validator | **pass** | `clap-validator 0.4.1`: **33 passed, 0 failed, 11 skipped** (2026-11-28). The pinned nice-plug fork bounds malformed state lengths and rescans parameter values after a state load. |
