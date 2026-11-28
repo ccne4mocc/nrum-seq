@@ -1419,6 +1419,8 @@ export component AppWindow inherits Window {
                             root.edit-menu-y = edit-menu-touch.absolute-position.y + edit-menu-touch.height + 2px;
                             root.mode-menu-open = false;
                             root.scope-menu-open = false;
+                            root.clock-menu-open = false;
+                            root.wave-menu-open = false;
                         }
                     }
                 }
@@ -1802,6 +1804,17 @@ export component AppWindow inherits Window {
         }
     }
     }
+    // Outside-click catcher for the dropdowns; declared before all popup rows so it cannot cover them.
+    if root.clock-menu-open || root.wave-menu-open || root.scope-menu-open || root.edit-menu-open: Rectangle {
+        x: 0px; y: 0px; width: root.base-width; height: root.base-height;
+        background: #00000008;
+        TouchArea { clicked => {
+            root.clock-menu-open = false;
+            root.wave-menu-open = false;
+            root.scope-menu-open = false;
+            root.edit-menu-open = false;
+        } }
+    }
     // Edit-mode picker: one chip in the toolbar, a 2x4 grid of modes here.
     if root.edit-menu-open: Rectangle {
         x: Math.min(root.edit-menu-x, root.base-width - 300px);
@@ -1828,17 +1841,6 @@ export component AppWindow inherits Window {
                 }
             }
         }
-    }
-    // Outside-click catcher for the dropdowns; declared before them so it cannot cover popup rows.
-    if root.clock-menu-open || root.wave-menu-open || root.scope-menu-open || root.edit-menu-open: Rectangle {
-        x: 0px; y: 0px; width: root.base-width; height: root.base-height;
-        background: #00000008;
-        TouchArea { clicked => {
-            root.clock-menu-open = false;
-            root.wave-menu-open = false;
-            root.scope-menu-open = false;
-            root.edit-menu-open = false;
-        } }
     }
     // Clock-rate dropdown overlay.
     if root.clock-menu-open: DropdownList {

@@ -1889,6 +1889,39 @@ mod tests {
             .unwrap();
         assert_eq!(ui.get_hover_lane(), 0, "hovering the first matrix row did not publish its lane");
         assert!(ui.get_hover_step() >= 0, "hovering the matrix did not publish a step");
+
+        // The edit-mode picker is declared after the outside-click catcher, so a click on HIT
+        // reaches the picker row instead of being swallowed by the catcher. The picker sits at
+        // 0,0 with 292px width, 6px padding, two columns and 4px spacing: column 1 centre is
+        // 217px and the first 28px row centres at 20px.
+        ui.set_edit_mode(0);
+        slint::platform::update_timers_and_animations();
+        window.draw_if_needed(|renderer| { renderer.render(&mut buffer, WIDTH as usize); });
+        ui.set_edit_menu_open(true);
+        ui.set_edit_menu_x(0.0);
+        ui.set_edit_menu_y(0.0);
+        slint::platform::update_timers_and_animations();
+        window.draw_if_needed(|renderer| { renderer.render(&mut buffer, WIDTH as usize); });
+        let hit_cell = slint::LogicalPosition::new(217.0, 20.0);
+        window
+            .try_dispatch_event(slint::platform::WindowEvent::PointerPressed {
+                position: hit_cell,
+                button: slint::platform::PointerEventButton::Left,
+            })
+            .unwrap();
+        window
+            .try_dispatch_event(slint::platform::WindowEvent::PointerReleased {
+                position: hit_cell,
+                button: slint::platform::PointerEventButton::Left,
+            })
+            .unwrap();
+        assert_eq!(
+            ui.get_edit_mode(),
+            1,
+            "clicking HIT in the edit-mode picker did not select HIT: the outside-click catcher \
+             is probably declared after the picker and swallowed the click"
+        );
+        assert!(!ui.get_edit_menu_open(), "selecting a mode did not close the edit-mode picker");
     }
 
     /// Render one cycle of the matrix to PPM frames so the README GIF can be regenerated.
