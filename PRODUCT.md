@@ -61,9 +61,8 @@ live visualization are the product.
 - Per-step overlay for hit, probability, accent, ratchet (max 4), microtiming (positive delays
   only) and gate length, applied in display space so it survives Rotate, Mirror and Generate.
 - Undo/redo for manual step edits; `FIT` and follow mode handle matrix navigation.
-- Mode-aware Randomize with a scope mask over Mode, Length, Rhythm, Tone, Phase, Acid and Feel
-  (a retired Clock bit is carried but ignored). The Acid group does not touch this plug-in's
-  parameters.
+- Mode-aware Randomize with a scope mask over Mode, Length, Rhythm, Tone, Clock, Phase, Acid and
+  Feel. The Acid group does not touch this plug-in's parameters.
 - Four themes and built-in starting-point presets.
 - Four LFOs still compute and keep existing links modulating, but their rack and matrix UI was
   removed: a project can carry links, yet none can be created or edited in the plug-in. Do not
@@ -72,8 +71,9 @@ live visualization are the product.
   nothing. Keyboard operation and visible focus are complete. Treated as a decided gap for this
   release, not an open bug.
 - Fixed 860x768 window that follows the host scale factor; no size preference of its own. MIDI
-  export writes one loop into the plug-in process working directory rather than the DAW project
-  path.
+  export writes one loop into a per-user folder (`~/Music/nrum-seq`, or
+  `%USERPROFILE%\Music\nrum-seq` on Windows) by default; the folder is editable in Settings and
+  stored with the user settings. There is no host project-path API.
 
 ## Brand Commitments
 

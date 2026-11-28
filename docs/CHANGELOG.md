@@ -207,10 +207,10 @@ provenance.
 - The shared control set (`TipTouch`, `HoverTip`, `FocusRing`, the modulation globals and their
   view structs) now lives in `ui/shared.slint`, with a pinned hash so the two products cannot
   drift silently.
-- Matrix meter lines are drawn once per row instead of twice; the duplicated per-cell separators are
-  gone. At 1024 steps that cuts a debug software-render frame from ~329 ms to ~232 ms layout+paint.
+- The matrix ruler drops its beat-rule and bar-label repeaters to zero when zoom hides them, so a
+  long pattern no longer builds invisible bodies; the visible ruler is unchanged.
 - Reduced motion is a new user-global setting. It stops the panel node tweens, the register flash
-  and the settings/matrix slides.
+  and the settings slide.
 - The matrix has a keyboard cursor: arrows move it, Home/End jump to the ends, and Enter applies
   the active edit mode (hit when none is selected). The cursor scrolls into view and its lane,
   step, velocity and probability are read out in the status strip.

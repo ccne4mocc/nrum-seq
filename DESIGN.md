@@ -187,7 +187,7 @@ carry it where a display face would normally sit.
 - **Value** (400, 11px): parameter values, option labels, matrix rows, primary action labels.
 - **Caption** (400-700, 10px, uppercase when a heading): chips, controls, status text, column
   headers. The dominant functional size.
-- **Dense** (400, 9px): metadata forced into tighter geometry — axis labels, four-digit badges.
+- **Dense** (400, 9px): metadata forced into tighter geometry — axis labels and dense settings copy.
 
 ### Named Rules
 **The Two-Tone Rule.** A label and its value share a row and differ in tone, not in size. If a
