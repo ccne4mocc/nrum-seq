@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.0.6 — Mode order
+
+- The host Generation Mode list now follows the numbered rail and grouped selector: 01 Euclidean
+  through 40 Polymetric Phase Canon. The UI's mode labels, mode help and hardcoded indices were
+  remapped to the new order.
+- Stable `#[id]` values keep saved projects compatible. Existing mode automation lanes store
+  normalized values, so they remap to the new order; re-save automation that must keep a specific
+  mode.
+
 ## 1.0.5 — Live LFO rack and view scaling
 
 - The LFO rack can be shown above the status strip from Settings; the editor grows by the rack

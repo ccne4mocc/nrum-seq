@@ -17,11 +17,11 @@ The reference is explicit in `src/lib.rs` (`Mode::kind()`), `src/pattern.rs` (`G
 | Tonnetz Walk | P/L/R path through triad lattice | Hexagonal triad mesh | Replaced by **Markov Walk** — transition graph over rest/drum states |
 | Rule 30 | Rule 30 on a ring; pulses selects generation | Concentric CA rings (`view_kind = 5`) | **Cellular Automaton** — 1D CA space-time grid, selected row drives lane hits |
 
-These replacements prioritize relevant drum sequencing methods. The new names and enum order are intentionally stable because the UI uses the same index order as the host enum.
+These replacements prioritize relevant drum sequencing methods. The mode names and enum order follow the grouped display order; stable `#[id]` values keep saved projects compatible.
 
 ## New mode → view index
 
-The `Mode` enum in `src/modes.rs`, `Mode::GROUPS` (the one display order used by the dropdown and the header wheel) and the hardcoded mode indices in the UI's `shows-param`/`pulse-label` functions must match. Mode names are pushed from Rust, so there is no second list in Slint. Group labels and order are shared with nelody seq and must stay identical: Rhythm, Stochastic, Chaos / Physics, Fractal, Cellular, Geometric, Number Theory, Music Theory, Acid (nrum seq omits the empty Acid group):
+The `Mode` enum in `src/modes.rs`, `Mode::GROUPS` (the one display order used by the dropdown, the tick rail, the header wheel and the host parameter) and the hardcoded mode indices in the UI's `shows-param`/`pulse-label` functions must match. A regression test pins `Mode::display_order()` to the enum order, with Polymetric Phase Canon last. Mode names are pushed from Rust, so there is no second list in Slint. Group labels and order are shared with nelody seq and must stay identical: Rhythm, Stochastic, Chaos / Physics, Fractal, Cellular, Geometric, Number Theory, Music Theory, Acid (nrum seq omits the empty Acid group):
 
 ### Category summary
 
@@ -40,52 +40,52 @@ The `Mode` enum in `src/modes.rs`, `Mode::GROUPS` (the one display order used by
 | Index | Mode | Visualization |
 |---:|---|---|
 | 0 | Euclidean | Per-lane pulse rings, one ring per drum lane |
-| 1 | Eulerian | Directed state-transition graph |
-| 2 | Golden Ratio / Phyllotaxis | Sampled √i rosette of the 1/φ rotation (at most 128 groups), per-lane primary and secondary trigger arcs, aggregated lane density per group, and the 1/φ³ rule as its own inner band |
-| 3 | Cellular Automaton | Ring-based CA history / space-time cells, each lane's own selected generation marked |
-| 4 | Oscillator / Phase | One of eight waveform curves, the generator's rank cutoff, and sampled step markers |
-| 5 | Crystallographic | Eight-lane symmetry lattice with unit-cell axes |
-| 6 | Logistic Map | Orbit diagram and orbit trace |
-| 7 | Markov Walk | Directed percussion-state transition graph |
-| 8 | Raised-Cos Threshold | The generator's envelope curve and its cutoff |
-| 9 | Slowcat Rhythm | Phrase timeline with per-lane motif boundaries |
-| 10 | Toussaint Distance | Distance circle: onsets on lag rings, rim ticks for the step grid |
-| 11 | Well-Formed Rhythm | Christoffel/Bresenham slack plot — the two inter-onset lengths |
-| 12 | L-System Grammar | The generator's actual A/B word per step, with per-lane gate bars |
-| 13 | Phase Shift / Reich | One motif ring per lane, each a rotated copy of the shared outline |
-| 14 | Polyrhythm Stack | Concentric ratio rings, dot size by accent |
-| 15 | Weighted Syncopation | The generator's metrical score as bars, selection marked |
-| 16 | Pebble Box | Animated pebble box; eight lane pebbles at their recorded per-step positions |
-| 17 | Xenakis Sieve | Residue-class lattice rows plus the generator's per-step membership and its onsets |
+| 1 | Oscillator / Phase | One of eight waveform curves, the generator's rank cutoff, and sampled step markers |
+| 2 | Raised-Cos Threshold | The generator's envelope curve and its cutoff |
+| 3 | Slowcat Rhythm | Phrase timeline with per-lane motif boundaries |
+| 4 | Toussaint Distance | Distance circle: onsets on lag rings, rim ticks for the step grid |
+| 5 | Well-Formed Rhythm | Christoffel/Bresenham slack plot — the two inter-onset lengths |
+| 6 | L-System Grammar | The generator's actual A/B word per step, with per-lane gate bars |
+| 7 | Phase Shift / Reich | One motif ring per lane, each a rotated copy of the shared outline |
+| 8 | Polyrhythm Stack | Concentric ratio rings, dot size by accent |
+| 9 | Weighted Syncopation | The generator's metrical score as bars, selection marked |
+| 10 | Euclidean-Swing | Euclidean necklaces with off-beat accents |
+| 11 | Markov Walk | Directed percussion-state transition graph |
+| 12 | Bernoulli | Per-step coin flips, one lane per row |
+| 13 | Genetic Mutation | Mutated base pattern per lane |
+| 14 | Brownian Walk | Lane-0 reflected walk trace and step-size stems |
+| 15 | Levy Flight | Lane-0 folded walk trace and jump-size stems |
+| 16 | Logistic Map | Orbit diagram and orbit trace |
+| 17 | Pebble Box | Animated pebble box; eight lane pebbles at their recorded per-step positions |
 | 18 | Kuramoto Lanes | Eight phase pointers, their trails and the mean phase vector on one circle |
-| 19 | Euclidean-Swing | Euclidean necklaces with off-beat accents |
-| 20 | Bernoulli | Per-step coin flips, one lane per row |
-| 21 | African Bell | Rotated 12-step bell figure per lane |
-| 22 | Phase Canon | Shifted pulse-train copies |
-| 23 | Reaction-Diffusion | Activator curve and threshold |
-| 24 | Lorenz Attractor | Butterfly path and current orbit |
-| 25 | Cantor Set | Surviving Cantor intervals and onsets |
-| 26 | Fibonacci / Sturmian | Golden-slope staircase with onsets; lane 0 is the exact word at density 1 |
-| 27 | Genetic Mutation | Mutated base pattern per lane |
-| 28 | Arnold Circle Map | Phasor trajectory; Ω from Pulses, K from Density, onsets are phase wraps |
-| 29 | Sturmian Word | Phase-controlled Sturmian slope |
+| 19 | Reaction-Diffusion | Activator curve and threshold |
+| 20 | Lorenz Attractor | Butterfly path and current orbit |
+| 21 | Arnold Circle Map | Phasor trajectory; Ω from Pulses, K from Density, onsets are phase wraps |
+| 22 | Tent Map | Return map `y = mu·min(x,1−x)` plus orbit dots |
+| 23 | Henon Map | Attractor path from the published `orbit`/`theta` |
+| 24 | Cantor Set | Surviving Cantor intervals and onsets |
+| 25 | Cellular Automaton | Ring-based CA history / space-time cells, each lane's own selected generation marked |
+| 26 | Life-like CA | 16×8 torus grid, live cells per lane row |
+| 27 | Eulerian | Directed state-transition graph |
+| 28 | Golden Ratio / Phyllotaxis | Sampled √i rosette of the 1/φ rotation (at most 128 groups), per-lane primary and secondary trigger arcs, aggregated lane density per group, and the 1/φ³ rule as its own inner band |
+| 29 | Crystallographic | Eight-lane symmetry lattice with unit-cell axes |
 | 30 | Hilbert Curve | nelody seq sampling `i·total/n`; Pulses = order, Phase = quarter turns, Seed shifts the lane mapping; density thins curve cells |
 | 31 | Ulam Spiral Primes | Real square spiral from phase/variation; prime cells mapped by diagonal; Pulses sets target onsets |
-| 32 | Vuza Canon | Modulus rows; `ca_rule` picks N |
-| 33 | Thue-Morse | Lane-0 A010060 word strip plus eight lane onset bands |
-| 34 | Rudin-Shapiro | Lane-0 A020985 word strip plus eight lane onset bands |
-| 35 | Brownian Walk | Lane-0 reflected walk trace and step-size stems |
-| 36 | Levy Flight | Lane-0 folded walk trace and jump-size stems |
-| 37 | Tent Map | Return map `y = mu·min(x,1−x)` plus orbit dots |
-| 38 | Henon Map | Attractor path from the published `orbit`/`theta` |
-| 39 | Life-like CA | 16×8 torus grid, live cells per lane row |
+| 32 | Xenakis Sieve | Residue-class lattice rows plus the generator's per-step membership and its onsets |
+| 33 | Fibonacci / Sturmian | Golden-slope staircase with onsets; lane 0 is the exact word at density 1 |
+| 34 | Sturmian Word | Phase-controlled Sturmian slope |
+| 35 | Vuza Canon | Modulus rows; `ca_rule` picks N |
+| 36 | Thue-Morse | Lane-0 A010060 word strip plus eight lane onset bands |
+| 37 | Rudin-Shapiro | Lane-0 A020985 word strip plus eight lane onset bands |
+| 38 | African Bell | Rotated 12-step bell figure per lane |
+| 39 | Phase Canon | Shifted pulse-train copies |
 
-Indices 8–39 all draw their own panel. There is no shared step-lattice fallback: a mode whose
+Every mode draws its own panel. There is no shared step-lattice fallback: a mode whose
 structure is not a grid shows that structure instead. Each panel reads the generator's own
 formula or published state through an exported helper; if a panel's constants cannot be traced
 to a `Pattern` field or a generator helper, the panel is drawing a decoration, not the algorithm.
 
-When adding or reordering a mode, update together: the `Mode` enum in `src/modes.rs`, dispatch in `sequence::generate()`, `view::build()`, the mode names pushed from Rust into Slint, the mode indices the UI hardcodes, the editor's `from_index()` bound, and the expected parameter/view tests.
+When adding or reordering a mode, update together: the `Mode` enum in `src/modes.rs`, `Mode::GROUPS`, dispatch in `sequence::generate()`, `view::build()`, the mode names pushed from Rust into Slint, the mode indices the UI hardcodes, the editor's `from_index()` bound, and the expected parameter/view tests. Keep the enum order and `GROUPS` order identical; the host Generation Mode knob and the numbered rail must walk the same list.
 
 ## Crystallographic mode: what is actually a group action
 

@@ -1626,34 +1626,34 @@ mod tests {
             assert!(!flags.contains(ParamFlags::HIDDEN), "{id} is hidden");
         }
     }
-    /// The UI addresses modes by index (`root.mode == 4` shows the wave selector), so the enum
+    /// The UI addresses modes by index (`root.mode == 1` shows the wave selector), so the enum
     /// order is a host-visible contract. This pins the indices the UI hardcodes to the mode
     /// each one means, and checks the UI's own mode-name list against the enum length.
     #[test]
     fn mode_indices_match_the_ui() {
-        // (index, mode, what the UI does at that index)
+        // (index, mode, what the UI does at that index), in the host/rail order.
         for (index, mode, ui_meaning) in [
             (0, Mode::Euclidean, "target pulses label"),
-            (1, Mode::Eulerian, "degree label"),
-            (2, Mode::Phyllotaxis, "spiral phase label"),
-            (3, Mode::Cellular, "generation label"),
-            (4, Mode::Oscillator, "wave selector"),
-            (5, Mode::Crystallographic, "symmetry slider"),
-            (6, Mode::Logistic, "growth label"),
-            (7, Mode::Markov, "walk activity label"),
-            (8, Mode::RaisedCosine, "envelope phase label"),
-            (9, Mode::Slowcat, "motif pulses label"),
-            (13, Mode::PhaseShift, "phase offset label"),
-            (15, Mode::Syncopation, "target onsets label"),
-            (16, Mode::PebbleBox, "substeps and gravity"),
-            (17, Mode::Sieve, "moduli and residue labels"),
+            (1, Mode::Oscillator, "wave selector"),
+            (2, Mode::RaisedCosine, "envelope phase label"),
+            (3, Mode::Slowcat, "motif pulses label"),
+            (7, Mode::PhaseShift, "phase offset label"),
+            (9, Mode::Syncopation, "target onsets label"),
+            (11, Mode::Markov, "walk activity label"),
+            (14, Mode::Brownian, "walk trace"),
+            (15, Mode::LevyFlight, "walk trace"),
+            (16, Mode::Logistic, "growth label"),
+            (17, Mode::PebbleBox, "substeps and gravity"),
             (18, Mode::Kuramoto, "coupling label"),
-            (33, Mode::ThueMorse, "word strip"),
-            (34, Mode::RudinShapiro, "word strip"),
-            (35, Mode::Brownian, "walk trace"),
-            (36, Mode::LevyFlight, "walk trace"),
-            (37, Mode::TentMap, "return map"),
-            (38, Mode::HenonMap, "attractor path"),
+            (22, Mode::TentMap, "return map"),
+            (23, Mode::HenonMap, "attractor path"),
+            (25, Mode::Cellular, "generation label"),
+            (27, Mode::Eulerian, "degree label"),
+            (28, Mode::Phyllotaxis, "spiral phase label"),
+            (29, Mode::Crystallographic, "symmetry slider"),
+            (32, Mode::Sieve, "moduli and residue labels"),
+            (36, Mode::ThueMorse, "word strip"),
+            (37, Mode::RudinShapiro, "word strip"),
         ] {
             assert_eq!(Mode::from_index(index), mode, "mode {index} is {ui_meaning} in the UI");
         }
@@ -1721,7 +1721,7 @@ mod tests {
         // These strings are project state and host scan identity. Changing one breaks sessions.
         assert_eq!(<NrumSeq as Plugin>::NAME, "nrum seq");
         assert_eq!(<NrumSeq as Plugin>::VENDOR, contact::AUTHOR);
-        assert_eq!(<NrumSeq as Plugin>::VERSION, "1.0.5");
+        assert_eq!(<NrumSeq as Plugin>::VERSION, "1.0.6");
         assert_eq!(<NrumSeq as ClapPlugin>::CLAP_ID, "com.nrumseq.nrumseq");
         assert_eq!(<NrumSeq as Vst3Plugin>::VST3_CLASS_ID, *b"nrum-seq\0\0\0\0\0\0\0\0");
     }
@@ -1843,7 +1843,7 @@ mod tests {
     #[test]
     fn cyan_is_the_fresh_default_theme() {
         assert_eq!(DrumParams::default().theme.value(), Theme::Cyan);
-        assert_eq!(<NrumSeq as Plugin>::VERSION, "1.0.5");
+        assert_eq!(<NrumSeq as Plugin>::VERSION, "1.0.6");
     }
 
     #[test]

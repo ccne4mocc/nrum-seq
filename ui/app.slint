@@ -1367,91 +1367,91 @@ export component AppWindow inherits Window {
     // carries every field.
     pure function shows-param(mode: int, key: int) -> bool {
         // pulses: hidden for modes that never read p.pulses
-        if (key == 1) { return !(mode == 20 || mode == 21 || mode == 23 || mode == 24 || mode == 25 || mode == 26 || mode == 27 || mode == 29 || mode == 32); }
+        if (key == 1) { return !(mode == 12 || mode == 38 || mode == 19 || mode == 20 || mode == 24 || mode == 33 || mode == 13 || mode == 34 || mode == 35); }
         // seed: hidden where the generator never reads it (the shared accent humanizer still does).
-        if (key == 4) { return !(mode == 4 || mode == 11 || mode == 31 || mode == 33 || mode == 34); }
+        if (key == 4) { return !(mode == 1 || mode == 5 || mode == 31 || mode == 36 || mode == 37); }
         // phase: only modes that consume p.phase
-        if (key == 5) { return mode == 2 || mode == 3 || mode == 4 || mode == 6 || mode == 8 || mode == 13 || mode == 16 || mode == 17 || mode == 18 || mode == 28 || mode == 29 || mode == 30 || mode == 31 || (mode >= 33 && mode <= 38); }
+        if (key == 5) { return mode == 1 || mode == 2 || mode == 7 || mode == 14 || mode == 15 || mode == 16 || mode == 17 || mode == 18 || mode == 21 || mode == 22 || mode == 23 || mode == 25 || mode == 28 || mode == 30 || mode == 31 || mode == 32 || mode == 34 || mode == 36 || mode == 37; }
         // osc_rate: oscillator, pebble, kuramoto
-        if (key == 6) { return mode == 4 || mode == 16 || mode == 18; }
+        if (key == 6) { return mode == 1 || mode == 17 || mode == 18; }
         // ca_rule: cellular, pebble, sieve, vuza
-        if (key == 7) { return mode == 3 || mode == 16 || mode == 17 || mode == 32 || mode == 39; }
+        if (key == 7) { return mode == 25 || mode == 17 || mode == 32 || mode == 35 || mode == 26; }
         // probability: stochastic/chaos modes
-        if (key == 8) { return mode == 20 || mode == 21 || mode == 22 || mode == 23 || mode == 24 || mode == 25 || mode == 26 || mode == 27 || mode == 28 || mode == 29 || mode == 30 || mode == 31 || mode == 32; }
+        if (key == 8) { return mode == 12 || mode == 13 || mode == 19 || mode == 20 || mode == 21 || mode == 24 || mode == 30 || mode == 31 || mode == 33 || mode == 34 || mode == 35 || mode == 38 || mode == 39; }
         // symmetry: crystallographic, sieve, cellular initial state and L-system grammar
-        if (key == 11) { return mode == 3 || mode == 5 || mode == 12 || mode == 17 || mode == 39; }
+        if (key == 11) { return mode == 25 || mode == 29 || mode == 6 || mode == 32 || mode == 26; }
         return true;
     }
     pure function pulses-max(mode: int) -> float {
-        if (mode == 1) { return 3; } // Eulerian degree is 1 + pulses mod 4
-        if (mode == 3) { return 15; } // cellular generation
-        if (mode == 17) { return 2; } // 0 = silent, 1-2 = union terms
+        if (mode == 27) { return 3; } // Eulerian degree is 1 + pulses mod 4
+        if (mode == 25) { return 15; } // cellular generation
+        if (mode == 32) { return 2; } // 0 = silent, 1-2 = union terms
         if (mode == 30) { return 5; } // Hilbert order
-        if (mode == 39) { return 64; } // warm-up generations
+        if (mode == 26) { return 64; } // warm-up generations
         return root.cells;
     }
     pure function pulse-label(mode: int) -> string {
         if (mode == 0) { return "Target pulses"; }
-        if (mode == 1) { return "Degree"; }
-        if (mode == 3) { return "Generation"; }
-        if (mode == 4) { return "Requested hits"; }
-        if (mode == 5) { return "Motif density"; }
-        if (mode == 6) { return "Target peaks"; }
-        if (mode == 7) { return "Walk activity"; }
-        if (mode == 8) { return "Envelope cycles"; }
-        if (mode == 9) { return "Motif pulses"; }
-        if (mode == 15) { return "Target onsets"; }
-        if (mode == 16) { return "Shaker impulses"; }
-        if (mode == 17) { return "Sieve terms"; }
+        if (mode == 27) { return "Degree"; }
+        if (mode == 25) { return "Generation"; }
+        if (mode == 1) { return "Requested hits"; }
+        if (mode == 29) { return "Motif density"; }
+        if (mode == 16) { return "Target peaks"; }
+        if (mode == 11) { return "Walk activity"; }
+        if (mode == 2) { return "Envelope cycles"; }
+        if (mode == 3) { return "Motif pulses"; }
+        if (mode == 9) { return "Target onsets"; }
+        if (mode == 17) { return "Shaker impulses"; }
+        if (mode == 32) { return "Sieve terms"; }
         if (mode == 18) { return "Target onsets"; }
-        if (mode == 28) { return "Rotation (Omega)"; }
+        if (mode == 21) { return "Rotation (Omega)"; }
         if (mode == 30) { return "Order"; }
         if (mode == 31) { return "Target onsets"; }
-        if (mode >= 33 && mode <= 38) { return "Target onsets"; }
+        if (mode == 36 || mode == 37 || mode == 14 || mode == 15 || mode == 22 || mode == 23) { return "Target onsets"; }
         return "Pulses";
     }
     pure function density-label(mode: int) -> string {
-        if (mode == 6) { return "Growth (r)"; }
-        if (mode == 16) { return "Impact sensitivity"; }
-        if (mode == 17) { return "Sieve density"; }
+        if (mode == 16) { return "Growth (r)"; }
+        if (mode == 17) { return "Impact sensitivity"; }
+        if (mode == 32) { return "Sieve density"; }
         if (mode == 18) { return "Onset density"; }
-        if (mode == 28) { return "Coupling K"; }
-        if (mode == 33 || mode == 34) { return "Onset density"; }
-        if (mode == 35) { return "Step sigma"; }
-        if (mode == 36) { return "Tail alpha"; }
-        if (mode == 37) { return "Slope (mu)"; }
-        if (mode == 38) { return "Map (a)"; }
-        if (mode == 39) { return "Warm-up generations"; }
+        if (mode == 21) { return "Coupling K"; }
+        if (mode == 36 || mode == 37) { return "Onset density"; }
+        if (mode == 14) { return "Step sigma"; }
+        if (mode == 15) { return "Tail alpha"; }
+        if (mode == 22) { return "Slope (mu)"; }
+        if (mode == 23) { return "Map (a)"; }
+        if (mode == 26) { return "Warm-up generations"; }
         return "Density";
     }
     pure function phase-label(mode: int) -> string {
-        if (mode == 2) { return "Spiral phase"; }
-        if (mode == 3) { return "Generation offset"; }
-        if (mode == 6) { return "Initial x"; }
-        if (mode == 8) { return "Envelope phase"; }
-        if (mode == 13) { return "Phase offset"; }
-        if (mode == 16) { return "Gravity tilt"; }
-        if (mode == 17) { return "Residue shift"; }
+        if (mode == 28) { return "Spiral phase"; }
+        if (mode == 25) { return "Generation offset"; }
+        if (mode == 16) { return "Initial x"; }
+        if (mode == 2) { return "Envelope phase"; }
+        if (mode == 7) { return "Phase offset"; }
+        if (mode == 17) { return "Gravity tilt"; }
+        if (mode == 32) { return "Residue shift"; }
         if (mode == 18) { return "Detune spread"; }
-        if (mode == 28) { return "Start phase"; }
-        if (mode == 29) { return "Word slope"; }
+        if (mode == 21) { return "Start phase"; }
+        if (mode == 34) { return "Word slope"; }
         if (mode == 30) { return "Rotation"; }
         if (mode == 31) { return "Spiral start"; }
-        if (mode == 33 || mode == 34) { return "Window offset"; }
-        if (mode == 35 || mode == 36) { return "Start position"; }
-        if (mode == 37) { return "Initial x"; }
-        if (mode == 38) { return "Start offset"; }
+        if (mode == 36 || mode == 37) { return "Window offset"; }
+        if (mode == 14 || mode == 15) { return "Start position"; }
+        if (mode == 22) { return "Initial x"; }
+        if (mode == 23) { return "Start offset"; }
         return "Osc phase";
     }
     pure function osc-label(mode: int) -> string {
-        if (mode == 16) { return "Substeps"; }
+        if (mode == 17) { return "Substeps"; }
         if (mode == 18) { return "Coupling"; }
         return "Osc cycles";
     }
     pure function ca-label(mode: int) -> string {
-        if (mode == 16) { return "Gravity"; }
-        if (mode == 17) { return "Sieve moduli"; }
-        if (mode == 39) { return "Rule preset"; }
+        if (mode == 17) { return "Gravity"; }
+        if (mode == 32) { return "Sieve moduli"; }
+        if (mode == 26) { return "Rule preset"; }
         return "CA rule";
     }
     pure function regen-label(mode: int) -> string {
@@ -1460,13 +1460,7 @@ export component AppWindow inherits Window {
     in property <[string]> mode-names;
     property <[string]> mode-help: [
         "Places pulses as evenly as possible around the step ring with Bjorklund spacing. Each lane scales the pulse count by its density profile and anchors its word on a different phase, so the kit interleaves instead of stacking.",
-        "Builds a balanced directed graph whose vertices are rest plus the eight drum lanes, then walks every edge once with Hierholzer's algorithm. The Euler circuit becomes the step sequence; density gates which visited lanes actually sound.",
-        "Rotates every lane by 1/φ per step (222.49°, the mirror of the 137.51° golden angle) and lays the dots on a √i phyllotaxis rosette; the panel draws all eight lanes and a second 1/φ³ spiral in the inner band. Density and pulse ratio set how much of each lane's wedge fires.",
-        "Runs a Wolfram elementary cellular automaton on a ring, one row per generation. Pulses and phase choose which generation each lane reads; the rule number decides how the row evolves.",
         "Evaluates one of eight waveforms (sine, triangle, saw, square, pulse, decay, half-sine, noise) at each step with an explicit phase and cycle count. The waveform orders the steps and a density-derived rank cutoff keeps exactly the requested number.",
-        "Tiles a seeded motif across the pattern, then applies a symmetry operation per unit cell: translation, mirror, glide, inversion, screw or centering. Symmetry sets the cell size; density sets how full the motif is.",
-        "Iterates the logistic map x[n+1] = r·x[n]·(1−x[n]) with r set by density. Onsets land on local peaks above a per-lane cutoff, so related phrases recur without repeating exactly.",
-        "Walks a first-order transition table over rest and the eight drum voices. Weights favour role-compatible moves such as kick→snare or hat→hat; density sets the chance of an event at each step.",
         "Thresholds a smooth raised-cosine envelope whose cycle count is the requested hit count. Each envelope cycle contributes one onset, so accents stay periodic and evenly spread.",
         "Builds each lane from a short motif whose length depends on the lane and pulse count, then concatenates phrases over slow subdivisions. Shifts and phrase rules keep the lanes out of phase.",
         "Selects onsets where integer boundary crossings occur in a maximally even pulse train. The seed rotates the circular origin and modular distance shapes the accents.",
@@ -1475,52 +1469,58 @@ export component AppWindow inherits Window {
         "Repeats one maximally even pulse train on every lane, each copy circularly offset by a fixed span plus user and seed phase. The result is Reich-style phasing over a shared pattern length.",
         "Gives each lane a fixed integer ratio (1:1, 3:2, 2:1, 5:2, 4:3, 2:3, 5:4, 3:4) over the same pattern duration. Pulse count and density scale the number of onsets per ratio.",
         "Scores every step by metric weight, a lane-dependent shifted weight, and deterministic jitter. The highest-scoring steps become onsets, biasing the result toward offbeats and late subdivisions.",
-        "Bounces eight pebbles, one per lane, in a box whose gravity can be tilted and strengthened. Each shaker impulse kicks a rotating third of them; a pebble triggers its drum when its wall impact is harder than the density-derived threshold. The panel animates the recorded positions and flashes the wall each hit struck.",
-        "Builds a sieve mask from residue classes modulo small primes: two union terms minus a subtracted term. ca_rule picks the moduli, symmetry and phase pick the residues, the pulse count says how many union terms are active. The panel draws the three lattice rows and the resulting step mask; density keeps a fraction of the members.",
-        "Runs eight phase oscillators, one per lane, coupled to their ring neighbours. osc_rate sets the coupling strength, phase the frequency spread, pulses the target onsets, and density the per-lane weight. The panel draws the eight phase pointers, their trails and the mean phase vector, so drift and lock are visible.",
         "Builds normal Euclidean spacing, then accent-hits every odd step. The result reads as a swung version of the same necklace, with the underlying pulse grid unchanged.",
+        "Walks a first-order transition table over rest and the eight drum voices. Weights favour role-compatible moves such as kick→snare or hat→hat; density sets the chance of an event at each step.",
         "Each step flips an independent Bernoulli coin per lane with probability density×probability. Lower values give sparse, unstable patterns; high values approach a solid grid.",
-        "Repeats a 12-step African bell figure, rotated by a seeded lane offset and gated by probability. The interlocking rotations make the kit feel like a bell ensemble.",
-        "Builds a base pulse train of the requested pulses, then shifts each lane by lane×n/8. The overlapping copies form a polymetric canon with a moving phase relationship.",
+        "Evolves a base pattern by random mutation and keeps changes with probability p. Density controls mutation rate; the pattern drifts while preserving its original shape.",
+        "Brownian walk: eight reflected random walks with Gaussian steps. Density sets the step size, phase sets the start position, and each lane fires on its largest steps; the panel shows lane 0's path and step sizes.",
+        "Levy flight: a heavy-tailed walk built from Pareto steps. Density sets the tail index (more density means heavier jumps); each lane fires on its largest jumps and the panel shows the walk and step sizes.",
+        "Iterates the logistic map x[n+1] = r·x[n]·(1−x[n]) with r set by density. Onsets land on local peaks above a per-lane cutoff, so related phrases recur without repeating exactly.",
+        "Bounces eight pebbles, one per lane, in a box whose gravity can be tilted and strengthened. Each shaker impulse kicks a rotating third of them; a pebble triggers its drum when its wall impact is harder than the density-derived threshold. The panel animates the recorded positions and flashes the wall each hit struck.",
+        "Runs eight phase oscillators, one per lane, coupled to their ring neighbours. osc_rate sets the coupling strength, phase the frequency spread, pulses the target onsets, and density the per-lane weight. The panel draws the eight phase pointers, their trails and the mean phase vector, so drift and lock are visible.",
         "Thresholds a sinusoidal activator grown from reaction-diffusion dynamics. Density sets the activation threshold and probability gates each cell, producing slow blobs and filaments that break into hits.",
         "Integrates the Lorenz system (σ=10, ρ=28, β=8/3) and fires each lane on local z-peaks. The panel draws the butterfly attractor and the current orbit so the motion is visible while it plays.",
-        "Samples the Cantor set at the lane's iteration depth and turns its gaps into rests. The result is a self-similar rhythm with holes at every scale, gated by density and probability.",
-        "Generates a Sturmian (Fibonacci-type) word from an irrational slope and fires where floor((i+1)α) changes. The word is maximally even and avoids long runs at any density.",
-        "Evolves a base pattern by random mutation and keeps changes with probability p. Density controls mutation rate; the pattern drifts while preserving its original shape.",
         "Arnold circle map: a point walks around a circle; each step it moves by Ω plus a wiggle. Pulses set the rotation number Ω, density sets the coupling K (high density means weak coupling), and phase/seed set the start. Onsets happen when the walk wraps around.",
-        "Sturmian word: a maximally even rhythm built from an irrational slope. Onsets fire where floor((i+1)α) changes; no long gaps or clusters.",
+        "Tent map: x' = mu·min(x,1−x), started on the attractor after a transient. Density sets the slope, phase the initial x, and each lane fires on its highest normalized samples; the panel draws the return map.",
+        "Henon map: the classic two-dimensional attractor, started near the origin with a transient and an escape guard. Density sets a, each lane fires on its largest x-moves, and the panel draws the attractor path.",
+        "Samples the Cantor set at the lane's iteration depth and turns its gaps into rests. The result is a self-similar rhythm with holes at every scale, gated by density and probability.",
+        "Runs a Wolfram elementary cellular automaton on a ring, one row per generation. Pulses and phase choose which generation each lane reads; the rule number decides how the row evolves.",
+        "Life-like CA: a 16x8 torus runs one generation per step under Life, HighLife, Seeds, Day & Night or a dense survival rule. Pulses sets warm-up generations, density seeds the grid, and a lane fires when its row has live cells; accent follows population.",
+        "Builds a balanced directed graph whose vertices are rest plus the eight drum lanes, then walks every edge once with Hierholzer's algorithm. The Euler circuit becomes the step sequence; density gates which visited lanes actually sound.",
+        "Rotates every lane by 1/φ per step (222.49°, the mirror of the 137.51° golden angle) and lays the dots on a √i phyllotaxis rosette; the panel draws all eight lanes and a second 1/φ³ spiral in the inner band. Density and pulse ratio set how much of each lane's wedge fires.",
+        "Tiles a seeded motif across the pattern, then applies a symmetry operation per unit cell: translation, mirror, glide, inversion, screw or centering. Symmetry sets the cell size; density sets how full the motif is.",
         "Hilbert curve: a line that fills a square grid. Pulses select the order, phase rotates it by quarter turns, and seed shifts the curve-to-lane mapping (x+2y+i). Density thins each lane's cells evenly along the curve.",
         "Ulam spiral: write numbers in a spiral; onsets land on prime numbers. Density thins the prime hits.",
+        "Builds a sieve mask from residue classes modulo small primes: two union terms minus a subtracted term. ca_rule picks the moduli, symmetry and phase pick the residues, the pulse count says how many union terms are active. The panel draws the three lattice rows and the resulting step mask; density keeps a fraction of the members.",
+        "Generates a Sturmian (Fibonacci-type) word from an irrational slope and fires where floor((i+1)α) changes. The word is maximally even and avoids long runs at any density.",
+        "Sturmian word: a maximally even rhythm built from an irrational slope. Onsets fire where floor((i+1)α) changes; no long gaps or clusters.",
         "Vuza canon: two complementary sets tile the whole cycle with no overlaps or gaps. Recommended N (Hájos groups): 72, 108, 120, 144, 168.",
         "Thue-Morse: the parity of the 1-bits in each step index (A010060). Each lane reads a shifted window of the same self-similar word; density keeps a spread subset of the 1s, and the infinity series colours the accents.",
         "Rudin-Shapiro: the parity of overlapping 11-pairs in the step index (A020985). Each lane reads a shifted window; density keeps a spread subset of the 1s, with a seven-slot accent contour.",
-        "Brownian walk: eight reflected random walks with Gaussian steps. Density sets the step size, phase sets the start position, and each lane fires on its largest steps; the panel shows lane 0's path and step sizes.",
-        "Levy flight: a heavy-tailed walk built from Pareto steps. Density sets the tail index (more density means heavier jumps); each lane fires on its largest jumps and the panel shows the walk and step sizes.",
-        "Tent map: x' = mu·min(x,1−x), started on the attractor after a transient. Density sets the slope, phase the initial x, and each lane fires on its highest normalized samples; the panel draws the return map.",
-        "Henon map: the classic two-dimensional attractor, started near the origin with a transient and an escape guard. Density sets a, each lane fires on its largest x-moves, and the panel draws the attractor path.",
-        "Life-like CA: a 16x8 torus runs one generation per step under Life, HighLife, Seeds, Day & Night or a dense survival rule. Pulses sets warm-up generations, density seeds the grid, and a lane fires when its row has live cells; accent follows population."
+        "Repeats a 12-step African bell figure, rotated by a seeded lane offset and gated by probability. The interlocking rotations make the kit feel like a bell ensemble.",
+        "Builds a base pulse train of the requested pulses, then shifts each lane by lane×n/8. The overlapping copies form a polymetric canon with a moving phase relationship."
     ];
     pure function symmetry-label(mode: int) -> string {
-        if (mode == 3) { return "Initial state"; }
-        if (mode == 12) { return "Grammar"; }
-        if (mode == 39) { return "Initial shape"; }
+        if (mode == 25) { return "Initial state"; }
+        if (mode == 6) { return "Grammar"; }
+        if (mode == 26) { return "Initial shape"; }
         return "Symmetry";
     }
     pure function symmetry-text(mode: int, value: float) -> string {
         let v = Math.round(value);
-        if (mode == 3) {
+        if (mode == 25) {
             if (v == 1) { return "Centre"; }
             if (v == 2) { return "Stripes"; }
             if (v == 3) { return "Solid + gap"; }
             return "Random";
         }
-        if (mode == 39) {
+        if (mode == 26) {
             if (v == 1) { return "Centre"; }
             if (v == 2) { return "Stripes"; }
             if (v == 3) { return "Sparse"; }
             return "Random";
         }
-        if (mode == 12) {
+        if (mode == 6) {
             if (v == 1) { return "Family A"; }
             if (v == 2) { return "Family B"; }
             if (v == 3) { return "Family C"; }
@@ -1537,8 +1537,8 @@ export component AppWindow inherits Window {
         { label: root.density-label(root.mode), min: 0, max: 1, value: root.density, text: "\{Math.round(root.density * 100)}%", step: 0.01, number: "\{Math.round(root.density * 100)}", scale: 0.01 },
         { label: "Seed", min: 0, max: 1, value: root.seed, text: "\{Math.round(root.seed * 1000) / 1000}", step: 0.001, number: "\{Math.round(root.seed * 1000) / 1000}", scale: 1 },
         { label: root.phase-label(root.mode), min: 0, max: 1, value: root.phase, text: "\{Math.round(root.phase * 360)}°", step: 0.01, number: "\{Math.round(root.phase * 360)}", scale: 1.0 / 360.0 },
-        { label: root.osc-label(root.mode), min: root.mode == 16 ? 1 : 0.125, max: root.mode == 16 ? 16 : 8, value: root.mode == 16 ? Math.max(root.osc-rate, 1) : root.osc-rate, text: root.mode == 16 ? "\{Math.round(Math.max(root.osc-rate, 1))}" : "\{Math.round(root.osc-rate * 100) / 100}", step: root.mode == 16 ? 1 : 0.125, number: root.mode == 16 ? "\{Math.round(Math.max(root.osc-rate, 1))}" : "\{Math.round(root.osc-rate * 100) / 100}", scale: 1 },
-        { label: root.ca-label(root.mode), min: 0, max: 255, value: root.ca-rule, text: root.mode == 16 ? "\{Math.round(root.ca-rule / 255 * 100)}%" : "\{Math.round(root.ca-rule)}", step: 1, number: root.mode == 16 ? "\{Math.round(root.ca-rule / 255 * 100)}" : "\{Math.round(root.ca-rule)}", scale: root.mode == 16 ? 2.55 : 1 },
+        { label: root.osc-label(root.mode), min: root.mode == 17 ? 1 : 0.125, max: root.mode == 17 ? 16 : 8, value: root.mode == 17 ? Math.max(root.osc-rate, 1) : root.osc-rate, text: root.mode == 17 ? "\{Math.round(Math.max(root.osc-rate, 1))}" : "\{Math.round(root.osc-rate * 100) / 100}", step: root.mode == 17 ? 1 : 0.125, number: root.mode == 17 ? "\{Math.round(Math.max(root.osc-rate, 1))}" : "\{Math.round(root.osc-rate * 100) / 100}", scale: 1 },
+        { label: root.ca-label(root.mode), min: 0, max: 255, value: root.ca-rule, text: root.mode == 17 ? "\{Math.round(root.ca-rule / 255 * 100)}%" : "\{Math.round(root.ca-rule)}", step: 1, number: root.mode == 17 ? "\{Math.round(root.ca-rule / 255 * 100)}" : "\{Math.round(root.ca-rule)}", scale: root.mode == 17 ? 2.55 : 1 },
         { label: "Probability", min: 0, max: 1, value: root.probability, text: "\{Math.round(root.probability * 100)}%", step: 0.01, number: "\{Math.round(root.probability * 100)}", scale: 0.01 },
         { label: "Velocity", min: 0.01, max: 1, value: root.velocity, text: "\{Math.round(root.velocity * 100)}%", step: 0.01, number: "\{Math.round(root.velocity * 100)}", scale: 0.01 },
         { label: "Regenerate after", min: 0, max: 256, value: root.regenerate-every, text: "\{Math.round(root.regenerate-every)}", step: 1, number: "\{Math.round(root.regenerate-every)}", scale: 1 },
@@ -1758,11 +1758,11 @@ export component AppWindow inherits Window {
                         OptSlider { opt: root.opts[13]; mod-target: 9; changed(v) => { root.set-opt(13, v); } }
                         OptSlider { opt: root.opts[14]; mod-target: 10; changed(v) => { root.set-opt(15, v); } }
                     }
-                    if root.shows-param(root.mode, 11) || root.mode == 7: HorizontalLayout { spacing: 4px;
+                    if root.shows-param(root.mode, 11) || root.mode == 11: HorizontalLayout { spacing: 4px;
                         if root.shows-param(root.mode, 11): OptSlider { opt: root.opts[11]; mod-target: 13; changed(v) => { root.set-opt(11, v); } }
-                        if root.mode == 7: OptSlider { opt: root.opts[15]; changed(v) => { root.set-markov-bias(v); } }
+                        if root.mode == 11: OptSlider { opt: root.opts[15]; changed(v) => { root.set-markov-bias(v); } }
                     }
-                    if root.mode == 4: WavePicker {
+                    if root.mode == 1: WavePicker {
                         width: 200px; height: 24px;
                         paths: root.wave-paths; names: root.wave-names; current: root.osc-wave;
                         selected(i) => { root.set-osc-wave(i); }

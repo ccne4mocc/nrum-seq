@@ -10,13 +10,7 @@ use nice_plug::prelude::Enum;
 #[derive(Enum, PartialEq, Eq, Clone, Copy, Debug)]
 pub enum Mode {
     #[id = "euclidean"] #[name = "Euclidean"] Euclidean,
-    #[id = "eulerian"] #[name = "Eulerian Walk"] Eulerian,
-    #[id = "phyllotaxis"] #[name = "Golden Ratio / Phyllotaxis"] Phyllotaxis,
-    #[id = "cellular"] #[name = "Cellular Automaton"] Cellular,
     #[id = "oscillator"] #[name = "Oscillator / Phase"] Oscillator,
-    #[id = "crystallographic"] #[name = "Crystallographic"] Crystallographic,
-    #[id = "logistic"] #[name = "Logistic Map"] Logistic,
-    #[id = "markov"] #[name = "Markov Walk"] Markov,
     #[id = "raised_cosine"] #[name = "Raised-Cos Threshold"] RaisedCosine,
     #[id = "slowcat"] #[name = "Slowcat Rhythm"] Slowcat,
     #[id = "toussaint_distance"] #[name = "Toussaint Distance"] ToussaintDistance,
@@ -25,34 +19,41 @@ pub enum Mode {
     #[id = "phase_shift"] #[name = "Phase Shift / Reich"] PhaseShift,
     #[id = "polyrhythm"] #[name = "Polyrhythm Stack"] Polyrhythm,
     #[id = "syncopation"] #[name = "Weighted Syncopation"] Syncopation,
-    #[id = "pebble_box"] #[name = "Pebble Box"] PebbleBox,
-    #[id = "sieve"] #[name = "Xenakis Sieve"] Sieve,
-    #[id = "kuramoto"] #[name = "Kuramoto Lanes"] Kuramoto,
     #[id = "euclidean_swing"] #[name = "Euclidean-Swing Hybrid"] EuclideanSwing,
+    #[id = "markov"] #[name = "Markov Walk"] Markov,
     #[id = "bernoulli"] #[name = "Probabilistic (Bernoulli)"] Bernoulli,
-    #[id = "african_bell"] #[name = "African Bell Patterns"] AfricanBell,
-    #[id = "phase_canon"] #[name = "Polymetric Phase Canon"] PhaseCanon,
+    #[id = "genetic"] #[name = "Genetic Mutation"] Genetic,
+    #[id = "brownian"] #[name = "Brownian Walk"] Brownian,
+    #[id = "levy_flight"] #[name = "Levy Flight"] LevyFlight,
+    #[id = "logistic"] #[name = "Logistic Map"] Logistic,
+    #[id = "pebble_box"] #[name = "Pebble Box"] PebbleBox,
+    #[id = "kuramoto"] #[name = "Kuramoto Lanes"] Kuramoto,
     #[id = "reaction_diffusion"] #[name = "Reaction-Diffusion"] ReactionDiffusion,
     #[id = "lorenz"] #[name = "Lorenz Attractor"] Lorenz,
-    #[id = "cantor"] #[name = "Cantor Set Rhythm"] Cantor,
-    #[id = "fibonacci"] #[name = "Fibonacci/Sturmian"] Fibonacci,
-    #[id = "genetic"] #[name = "Genetic Mutation"] Genetic,
     #[id = "arnold"] #[name = "Arnold Circle Map"] Arnold,
-    #[id = "sturmian"] #[name = "Sturmian Word"] Sturmian,
+    #[id = "tent_map"] #[name = "Tent Map"] TentMap,
+    #[id = "henon_map"] #[name = "Henon Map"] HenonMap,
+    #[id = "cantor"] #[name = "Cantor Set Rhythm"] Cantor,
+    #[id = "cellular"] #[name = "Cellular Automaton"] Cellular,
+    #[id = "life"] #[name = "Life-like CA"] Life,
+    #[id = "eulerian"] #[name = "Eulerian Walk"] Eulerian,
+    #[id = "phyllotaxis"] #[name = "Golden Ratio / Phyllotaxis"] Phyllotaxis,
+    #[id = "crystallographic"] #[name = "Crystallographic"] Crystallographic,
     #[id = "hilbert"] #[name = "Hilbert Curve"] Hilbert,
     #[id = "ulam"] #[name = "Ulam Spiral Primes"] Ulam,
+    #[id = "sieve"] #[name = "Xenakis Sieve"] Sieve,
+    #[id = "fibonacci"] #[name = "Fibonacci/Sturmian"] Fibonacci,
+    #[id = "sturmian"] #[name = "Sturmian Word"] Sturmian,
     #[id = "vuza"] #[name = "Vuza Canon"] Vuza,
     #[id = "thue_morse"] #[name = "Thue-Morse"] ThueMorse,
     #[id = "rudin_shapiro"] #[name = "Rudin-Shapiro"] RudinShapiro,
-    #[id = "brownian"] #[name = "Brownian Walk"] Brownian,
-    #[id = "levy_flight"] #[name = "Levy Flight"] LevyFlight,
-    #[id = "tent_map"] #[name = "Tent Map"] TentMap,
-    #[id = "henon_map"] #[name = "Henon Map"] HenonMap,
-    #[id = "life"] #[name = "Life-like CA"] Life,
+    #[id = "african_bell"] #[name = "African Bell Patterns"] AfricanBell,
+    #[id = "phase_canon"] #[name = "Polymetric Phase Canon"] PhaseCanon,
 }
 
-/// The mode list as drawn: one grouped order shared by the dropdown and the wheel. Host indices
-/// stay untouched. Adding a mode means appending it to the enum and to one group here.
+/// The mode list as drawn: the host enum uses this same order, so the dropdown, the header wheel,
+/// the tick rail and the host Generation Mode parameter all walk one list. Adding a mode means
+/// appending it to the enum inside its group and to the same group here.
 ///
 /// Labels and order are shared with nelody seq's `ModeGroup`: Rhythm, Stochastic, Chaos / Physics,
 /// Fractal, Cellular, Geometric, Number Theory, Music Theory, Acid. nrum seq omits the empty Acid
@@ -83,7 +84,8 @@ pub const GROUPS: &[(&str, &[Mode])] = &[
 ];
 
 impl Mode {
-    /// Every mode in display order; the header wheel must step this, not the raw host index.
+    /// Every mode in display order. The host enum uses this same order; flattening `GROUPS` keeps
+    /// the grouped selector and the host parameter in lockstep.
     pub fn display_order() -> Vec<Mode> {
         GROUPS.iter().flat_map(|(_, modes)| modes.iter().copied()).collect()
     }
@@ -240,4 +242,15 @@ mod tests {
         }).count();
         assert_eq!(changes, GROUPS.len() - 1);
     }
+    #[test]
+    fn host_order_is_the_numbered_rail() {
+        let order = Mode::display_order();
+        assert_eq!(order, Mode::all().collect::<Vec<_>>());
+        assert_eq!(order.last(), Some(&Mode::PhaseCanon));
+        assert_eq!(Mode::PhaseCanon.to_index(), 39, "the rail ends at 40");
+        let ids = <Mode as Enum>::ids().expect("mode ids are the host contract");
+        assert_eq!(ids[Mode::Euclidean.to_index()], "euclidean");
+        assert_eq!(ids[Mode::PhaseCanon.to_index()], "phase_canon");
+    }
+
 }

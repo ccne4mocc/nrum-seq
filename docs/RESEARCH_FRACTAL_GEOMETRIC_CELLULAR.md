@@ -26,7 +26,7 @@ Constraints for any future candidate:
 2. The generator is allocation-free in `generate()` and `process()`.
 3. Fixed-size state; no unbounded grids, recursion or iteration counts.
 4. `steps = 1`, density 0 and density 1 must be defined and tested.
-5. New modes append to the enum; existing host indices never move.
+5. New modes append inside their `GROUPS` position; keep the enum order and `Mode::GROUPS` identical.
 6. A mode-specific visualisation reads `Pattern` or a generator helper, not a second copy of the
    formula.
 

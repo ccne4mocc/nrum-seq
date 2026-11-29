@@ -6,13 +6,13 @@ combination. Everything else is **untested**, even when the plug-in bundles and 
 
 ## Build under test
 
-- Version: 1.0.5
+- Version: 1.0.6
 - Bundles: `target/bundled/nrum-seq.clap`, `target/bundled/nrum-seq.vst3`
 - Build command: `cargo xtask bundle nrum-seq --release`
 - Date: 2026-11-29
 
-The automated checks below were re-run for 1.0.5. The manual host rows below were recorded against
-the 1.0.0 code and have not been re-run for 1.0.5. Each manual row carries the date it was run, and
+The automated checks below were re-run for 1.0.6. The manual host rows below were recorded against
+the 1.0.0 code and have not been re-run for 1.0.6. Each manual row carries the date it was run, and
 the Windows rows refer to the MinGW cross-built bundle. The `Build` workflow uploads an MSVC
 build instead, which has not been loaded in any host.
 
