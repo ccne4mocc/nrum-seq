@@ -1181,10 +1181,13 @@ impl ClapPlugin for NrumSeq {
     const CLAP_DESCRIPTION: Option<&'static str> = Some("Algorithmic percussion MIDI sequencer with eight drum lanes");
     const CLAP_MANUAL_URL: Option<&'static str> = Some(contact::GITHUB);
     const CLAP_SUPPORT_URL: Option<&'static str> = None;
+    // `note-effect` is the CLAP category for a MIDI generator; Carla maps it to UTILITY.
     const CLAP_FEATURES: &'static [ClapFeature] = &[ClapFeature::NoteEffect, ClapFeature::Utility];
 }
 impl Vst3Plugin for NrumSeq {
     const VST3_CLASS_ID: [u8; 16] = *b"nrum-seq\0\0\0\0\0\0\0\0";
+    // VST3 has no note-effect category. `Instrument` means "used as an instrument (sound
+    // generator), not as an insert", so hosts give it an instrument slot; Carla reports SYNTH.
     const VST3_SUBCATEGORIES: &'static [Vst3SubCategory] = &[Vst3SubCategory::Instrument, Vst3SubCategory::Tools];
 }
 nice_export_clap!(NrumSeq);
