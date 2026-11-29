@@ -56,13 +56,14 @@ nrum seq emits MIDI from `process()` and declares note output. Settings can also
 `src/midi_export.rs` writes a format-0 Standard MIDI File at 480 PPQ on zero-based channel 9 (MIDI channel 10). The editor snapshots `DrumParams` through the same `gen_params()`/`generate()` path as the preview, then flattens one complete loop: enabled lanes only, lane notes and velocities, accent, gate and swing. Tempo comes from the last host tempo stored in `Shared::tempo_bits`, falling back to 120 BPM when the host has not reported one. Note-offs sort before note-ons at the same tick, so a retrigger cannot cut the incoming note.
 
 The writer allocates a `Vec` for the track and event list; it is editor-only and never called
-from `process()`. The export folder is typed in Settings, stored in user-global settings, created
-if missing, and opened with `xdg-open`/`open`/`explorer` after a successful write. An empty
-setting follows a writable per-user default (`~/Music/nrum-seq`, `%USERPROFILE%\Music\nrum-seq`
-on Windows); a stored path equal to the current process working directory (the value 1.0.x
-persisted on close) is treated as unset, and a folder that cannot be written falls back to the
-per-user default and then the system temp folder. Because CLAP/VST3 expose no project-path API,
-the host process working directory is never used as a default.
+from `process()`. The export folder is typed, pasted or chosen with the system folder picker in
+Settings, normalized to the host OS's separators (`C:/...` becomes `C:\...` on Windows), stored
+in user-global settings, created if missing, and opened with `xdg-open`/`open`/`explorer` after a
+successful write. An empty setting follows a writable per-user default (`~/Music/nrum-seq`,
+`%USERPROFILE%\Music\nrum-seq` on Windows); a stored path equal to the current process working
+directory (the value 1.0.x persisted on close) is treated as unset, and a folder that cannot be
+written falls back to the per-user default and then the system temp folder. Because CLAP/VST3
+expose no project-path API, the host process working directory is never used as a default.
 
 ## Parameters
 
