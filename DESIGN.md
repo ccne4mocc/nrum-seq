@@ -212,7 +212,8 @@ A fixed 860x768 canvas. A 34px tick rail runs the full height on the left; the c
 carries the channel, the host sync and the clock. Below it, the 318px phase field takes 40% of the
 content width, an 8px gutter separates it from the 470px fader rack. The eight-lane signal band
 fills the width under both: 268px of rows, an 8px always-reserved scrollbar, one rule, a 34px
-parameter ledger and a 20px status strip.
+parameter ledger, an optional 94px LFO rack and a 20px status strip. The grouped mode menu is a
+680×636 three-column list with no scroll, in the same display order as the numbered rail.
 
 There are no breakpoints and no reflow. Spacing follows a 3/5/6/8/14/16 rhythm. The field is the
 only region that gets air; the rack is dense by design.

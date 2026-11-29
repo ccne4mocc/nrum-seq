@@ -550,6 +550,12 @@ impl DrumParams {
         std::array::from_fn(|slot| modulation::lfo_signal(self.lfo_spec(slot), clock))
     }
 
+    /// Signals with the global LFO gate applied. Off keeps every link stored but contributes
+    /// zero, so re-enabling the rack resumes exactly the modulation the project had.
+    pub(crate) fn lfo_signals_gated(&self, clock: LfoClock, enabled: bool) -> [f32; LFO_COUNT] {
+        if enabled { self.lfo_signals(clock) } else { [0.0; LFO_COUNT] }
+    }
+
     fn lfo_link_field(&self, slot: usize) -> &AtomicU64 {
         match slot {
             0 => &self.lfo1_links,
@@ -639,8 +645,14 @@ impl DrumParams {
 
     /// Effective generation snapshot at a clock position. Only pattern-shaping links change the
     /// generated line; feel targets are still filled in so previews see one snapshot.
+    #[cfg(test)]
     pub(crate) fn gen_params_at(&self, clock: LfoClock) -> GenParams {
-        let signals = self.lfo_signals(clock);
+        self.gen_params_at_with(clock, true)
+    }
+
+    /// Effective generation snapshot with the global LFO gate. Off returns the base pattern.
+    pub(crate) fn gen_params_at_with(&self, clock: LfoClock, lfo_on: bool) -> GenParams {
+        let signals = self.lfo_signals_gated(clock, lfo_on);
         let cap = self
             .target_value(ModTarget::MaxSteps, &signals)
             .round()
@@ -674,8 +686,13 @@ impl DrumParams {
         out
     }
 
+    #[cfg(test)]
     pub(crate) fn schedule_at(&self, clock: LfoClock) -> ScheduleValues {
-        let signals = self.lfo_signals(clock);
+        self.schedule_at_with(clock, true)
+    }
+
+    pub(crate) fn schedule_at_with(&self, clock: LfoClock, lfo_on: bool) -> ScheduleValues {
+        let signals = self.lfo_signals_gated(clock, lfo_on);
         ScheduleValues {
             swing: self.target_value(ModTarget::Swing, &signals),
             gate: self.target_value(ModTarget::Gate, &signals),
@@ -721,6 +738,11 @@ pub struct Shared {
     pub lfo_phase: [AtomicU32; LFO_COUNT],
     /// True while the host transport or free-run clock is advancing the LFOs.
     pub lfo_running: AtomicBool,
+    /// Global user setting: show the LFO rack and let saved links modulate. Links are persisted
+    /// independently, so turning this back on resumes them.
+    pub lfo_enabled: AtomicBool,
+    /// Whole-editor scale preset in percent (60, 70, 80, 90 or 100).
+    pub ui_scale_percent: AtomicU32,
     /// Name of the DAW track, empty when the host does not say. Written on the host main thread
     /// (`initialize` / `track_context_changed`). The editor must not call
     /// `GuiContext::track_name()` itself: the CLAP wrapper answers from the calling thread, and
@@ -745,6 +767,8 @@ impl Default for Shared {
             pattern_beat: AtomicU64::new(0),
             lfo_phase: std::array::from_fn(|_| AtomicU32::new(0)),
             lfo_running: AtomicBool::new(false),
+            lfo_enabled: AtomicBool::new(true),
+            ui_scale_percent: AtomicU32::new(100),
             track_name: Mutex::new(String::new()),
             track_rev: AtomicU32::new(0),
             text_focus: AtomicBool::new(false),
@@ -853,8 +877,12 @@ pub struct NrumSeq {
 }
 impl Default for NrumSeq {
     fn default() -> Self {
+        let stored = crate::globals::load();
+        let shared = Shared::default();
+        shared.lfo_enabled.store(stored.lfo_ui.unwrap_or(false), Relaxed);
+        shared.ui_scale_percent.store(crate::globals::ui_scale_percent(stored.ui_scale), Relaxed);
         Self {
-            params: Arc::new(DrumParams::default()), shared: Arc::new(Shared::default()),
+            params: Arc::new(DrumParams::default()), shared: Arc::new(shared),
             last_key: None, last_base_key: None, pattern: Pattern::default(),
             edit_view: EditView::default(), last_edit_rev: 0, loop_length: 16.0, last_generate: None,
             active: [None; TRACKS], expected_beat: None, next_step: None, next_sub: 0,
@@ -975,6 +1003,7 @@ impl Plugin for NrumSeq {
         };
 
         let clock_start = LfoClock::from_beat(start, bpm);
+        let lfo_on = self.shared.lfo_enabled.load(Relaxed);
         self.shared.last_beat.store(start.to_bits(), Relaxed);
         self.shared.lfo_running.store(true, Relaxed);
         for slot in 0..LFO_COUNT {
@@ -985,7 +1014,7 @@ impl Plugin for NrumSeq {
         // Base parameters drive change detection; LFO-only movement is sampled at loop boundaries.
         let base_key = p.gen_params();
         if self.last_base_key != Some(base_key) {
-            let initial_key = p.gen_params_at(clock_start);
+            let initial_key = p.gen_params_at_with(clock_start, lfo_on);
             self.pattern = generate_with(&initial_key, &self.edit_view);
             self.loop_length = initial_key.length as f64;
             self.last_key = Some(initial_key);
@@ -1016,7 +1045,7 @@ impl Plugin for NrumSeq {
         let step_len = 1.0 / spb;
         let s1 = end * spb;
         // A swung step can fall beyond this block; carry the cursor instead of re-deriving it.
-        let schedule_start = p.schedule_at(clock_start);
+        let schedule_start = p.schedule_at_with(clock_start, lfo_on);
         let every = schedule_start.regenerate_every.max(0) as i64;
         let randomize_every = schedule_start.randomize_after.max(0) as i64;
         let carried_step = self.next_step;
@@ -1030,7 +1059,7 @@ impl Plugin for NrumSeq {
         loop {
             let nominal_beat = k as f64 * step_len;
             let nominal_clock = LfoClock::from_beat(nominal_beat, bpm);
-            let swing = p.schedule_at(nominal_clock).swing.clamp(0.0, 0.5) as f64 * step_len;
+            let swing = p.schedule_at_with(nominal_clock, lfo_on).swing.clamp(0.0, 0.5) as f64 * step_len;
             let sub_len = step_len / self.subdivisions.max(1) as f64;
             if sub == 0 {
                 // Microtiming is step-wide: the editor writes the same offset to every lane so
@@ -1073,7 +1102,7 @@ impl Plugin for NrumSeq {
 
                     // Sample pattern-shaping LFO links once per loop, using the current loop length.
                     let mod_cycle = (k as f64 / self.loop_length).floor() as i64;
-                    let mod_due = p.has_generation_links() && self.last_mod_cycle != Some(mod_cycle);
+                    let mod_due = lfo_on && p.has_generation_links() && self.last_mod_cycle != Some(mod_cycle);
                     let regen_cycle = regeneration_cycle_at(k, self.loop_length, every, self.last_regen_cycle);
                     if mod_due || regen_cycle.is_some() {
                         if let Some(cycle) = regen_cycle {
@@ -1081,7 +1110,7 @@ impl Plugin for NrumSeq {
                             self.last_regen_cycle = Some(cycle);
                             self.shared.regen_pulse.store(true, Relaxed);
                         }
-                        let next_key = p.gen_params_at(nominal_clock);
+                        let next_key = p.gen_params_at_with(nominal_clock, lfo_on);
                         self.pattern = generate_with(&next_key, &self.edit_view);
                         self.loop_length = next_key.length as f64;
                         self.last_key = Some(next_key);
@@ -1108,7 +1137,7 @@ impl Plugin for NrumSeq {
                     }
                 }
                 let note_clock = LfoClock::from_beat(next_step, bpm);
-                let schedule_note = p.schedule_at(note_clock);
+                let schedule_note = p.schedule_at_with(note_clock, lfo_on);
                 for tr in 0..TRACKS {
                     if !p.track_enabled(tr) || !self.pattern.hit[tr][idx] { continue; }
                     let ratchet = self.ratchets[tr].clamp(1, 4);
@@ -1692,7 +1721,7 @@ mod tests {
         // These strings are project state and host scan identity. Changing one breaks sessions.
         assert_eq!(<NrumSeq as Plugin>::NAME, "nrum seq");
         assert_eq!(<NrumSeq as Plugin>::VENDOR, contact::AUTHOR);
-        assert_eq!(<NrumSeq as Plugin>::VERSION, "1.0.4");
+        assert_eq!(<NrumSeq as Plugin>::VERSION, "1.0.5");
         assert_eq!(<NrumSeq as ClapPlugin>::CLAP_ID, "com.nrumseq.nrumseq");
         assert_eq!(<NrumSeq as Vst3Plugin>::VST3_CLASS_ID, *b"nrum-seq\0\0\0\0\0\0\0\0");
     }
@@ -1814,7 +1843,7 @@ mod tests {
     #[test]
     fn cyan_is_the_fresh_default_theme() {
         assert_eq!(DrumParams::default().theme.value(), Theme::Cyan);
-        assert_eq!(<NrumSeq as Plugin>::VERSION, "1.0.4");
+        assert_eq!(<NrumSeq as Plugin>::VERSION, "1.0.5");
     }
 
     #[test]
@@ -1993,6 +2022,26 @@ mod tests {
         assert!(peak.steps > base.steps, "{} -> {}", base.steps, peak.steps);
         p.set_lfo_link(0, ModTarget::Steps, false);
         assert!(!p.has_generation_links());
+    }
+
+    #[test]
+    fn the_global_lfo_gate_keeps_links_but_returns_the_base_pattern() {
+        let p = DrumParams {
+            lfo1_links: AtomicU64::new(target_bit(ModTarget::Steps)),
+            lfo1_wave: EnumParam::new("LFO 1 Wave", OscWave::Sine),
+            lfo1_rate_mode: EnumParam::new("LFO 1 Rate Mode", LfoRateMode::Hz),
+            lfo1_freq: hz_param("LFO 1 Frequency", 1.0),
+            lfo1_depth: FloatParam::new("LFO 1 Depth", 1.0, FloatRange::Linear { min: 0.0, max: 1.0 }),
+            steps: FloatParam::new("Steps", 16.0, FloatRange::Linear { min: 1.0, max: MAX_STEPS as f32 }),
+            ..DrumParams::default()
+        };
+        let clock = LfoClock { beat: 0.25, seconds: 0.25 };
+        let base = p.gen_params();
+        assert!(p.gen_params_at_with(clock, true).steps > base.steps);
+        assert_eq!(p.gen_params_at_with(clock, false).steps, base.steps);
+        // The persisted link mask is untouched; re-enabling resumes the same link.
+        assert!(target_in_mask(p.lfo_link_mask(0), ModTarget::Steps));
+        assert!(p.gen_params_at_with(clock, true).steps > base.steps);
     }
 
     #[test]

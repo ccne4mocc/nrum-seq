@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.0.5 — Live LFO rack and view scaling
+
+- The LFO rack can be shown above the status strip from Settings; the editor grows by the rack
+  height instead of overlaying the signal band.
+- The editor can be scaled to 60, 70, 80, 90 or 100% from Settings. The window resizes with the
+  scale, and the vendored Slint baseview patch maps the new logical size back to the host.
+- Wheel events now use the pointer position, so the mode banner and tick rail receive their own
+  scroll events; the rail steps modes on wheel and the LFO refresh follows the host clock.
+
 ## 1.0.4 — The Phosphor Field
 
 - Text fields now support the system clipboard: Ctrl+C/Ctrl+V/Ctrl+X/select-all work in the

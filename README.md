@@ -63,8 +63,8 @@ Enjoy :3
   `Plugin::process()`.
 - **Per-step editor** with hit overrides, probability, accent, ratchets, microtiming and
   per-cell gate length, plus undo/redo and a matrix ruler.
-- **Four runtime LFOs** (UI currently hidden while the rack is reworked; the parameters, links and
-  audio path remain live and persist with the project).
+- **Four runtime LFOs** with waveform, Hz or beat clock, depth, phase and polarity. The rack is
+  off by default in Settings; existing links persist and resume when it is enabled.
 - **Mode-aware Randomize** and per-length randomization with a scope mask.
 - **One-loop MIDI export** to a timestamped Standard MIDI File.
 - **Four themes** and built-in starting-point presets.
@@ -120,10 +120,10 @@ from the pointer.
 
 ## Modulation and randomization
 
-Four LFOs are still computed: each has a waveform, Hz or beat-synced speed, depth (0–200%),
-phase, polarity and an enable toggle, and links persist with the project. The 2×2 rack and the
-modulation matrix are hidden for now while that UI is reworked, so links can be read from a
-project but not created or edited in the plug-in. Existing links keep modulating.
+Four LFOs are available: each has a waveform, Hz or beat-synced speed, depth (0–200%), phase,
+polarity and an enable toggle. The 2×2 rack and modulation matrix are off by default; enable
+**LFO RACK** in Settings to show them and activate saved links. Links persist with the project,
+so switching the rack off and on again continues the same modulation.
 
 Randomize draws from mode-aware palettes instead of uniform noise, so lengths, pulse counts,
 density, probability and velocity land on musically useful values. The scope mask can restrict

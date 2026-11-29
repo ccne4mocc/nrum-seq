@@ -64,9 +64,9 @@ live visualization are the product.
 - Mode-aware Randomize with a scope mask over Mode, Length, Rhythm, Tone, Clock, Phase, Acid and
   Feel. The Acid group does not touch this plug-in's parameters.
 - Four themes and built-in starting-point presets.
-- Four LFOs still compute and keep existing links modulating, but their rack and matrix UI was
-  removed: a project can carry links, yet none can be created or edited in the plug-in. Do not
-  present LFO editing as available.
+- Four LFOs are available behind the global **LFO RACK** setting, off by default. The rack and
+  modulation matrix show when it is enabled; saved links stay in the project and resume, while
+  the off state gates their modulation.
 - No screen-reader tree: roles and labels are declared but the vendored Slint backend emits
   nothing. Keyboard operation and visible focus are complete. Treated as a decided gap for this
   release, not an open bug.
