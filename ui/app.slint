@@ -73,6 +73,8 @@ component Selector inherits Rectangle {
     in property <[string]> options;
     in property <int> current;
     in property <length> text-size: Type.caption;
+    // The Settings view-scale selector is click-only: scrolling past it must scroll the drawer.
+    in property <bool> wheel-steps: true;
     callback selected(int);
     height: 28px;
     HorizontalLayout {
@@ -97,8 +99,10 @@ component Selector inherits Rectangle {
                 clicked => { root.selected(i); }
                 // Enum parameters (rate, waveform, theme) can be stepped with the wheel too.
                 scroll-event(e) => {
-                    if (e.delta-y != 0px) {
-                        root.selected((root.current + (e.delta-y > 0px ? 1 : -1)) < 0 ? 0 : ((root.current + (e.delta-y > 0px ? 1 : -1)) >= root.options.length ? root.options.length - 1 : root.current + (e.delta-y > 0px ? 1 : -1)));
+                    if (!root.wheel-steps) {
+                        reject
+                    } else if (e.delta-y != 0px) {
+                        root.selected((root.current + (e.delta-y > 0px ? -1 : 1)) < 0 ? 0 : ((root.current + (e.delta-y > 0px ? -1 : 1)) >= root.options.length ? root.options.length - 1 : root.current + (e.delta-y > 0px ? -1 : 1)));
                         accept
                     } else {
                         reject
@@ -203,7 +207,7 @@ component OptSlider inherits Rectangle {
         // Snap to the parameter's step grid, then move one step per wheel notch.
         scroll-event(e) => {
             if (e.delta-y != 0px) {
-                root.changed(Math.clamp(root.opt.min + Math.round((root.opt.value - root.opt.min) / root.opt.step + (e.delta-y > 0px ? 1 : -1)) * root.opt.step, root.opt.min, root.opt.max));
+                root.changed(Math.clamp(root.opt.min + Math.round((root.opt.value - root.opt.min) / root.opt.step + (e.delta-y > 0px ? -1 : 1)) * root.opt.step, root.opt.min, root.opt.max));
                 accept
             } else {
                 reject
@@ -461,7 +465,7 @@ component NumBox inherits Rectangle {
         }
         scroll-event(e) => {
             if (!root.edit-open && e.delta-y != 0px) {
-                root.nudge(e.delta-y > 0px ? 1 : -1);
+                root.nudge(e.delta-y > 0px ? -1 : 1);
                 return accept;
             }
             return reject;
@@ -606,7 +610,7 @@ component WavePicker inherits Rectangle {
         clicked => { root.opened(root.absolute-position.x, root.absolute-position.y + root.height); }
         scroll-event(e) => {
             if (e.delta-y != 0px) {
-                root.selected(Math.max(0, Math.min(root.current + (e.delta-y > 0px ? 1 : -1), root.paths.length - 1)));
+                root.selected(Math.max(0, Math.min(root.current + (e.delta-y > 0px ? -1 : 1), root.paths.length - 1)));
                 accept
             } else {
                 reject
@@ -775,7 +779,7 @@ component ModePanel inherits Rectangle {
         // The x-ray is a held state, never an animation: the matched marks keep full ink and a
         // focus ring, the rest step back. It lands instantly, like every other state.
         opacity: !root.xray-active || root.xray-step < 0 || linked ? 1.0 : 0.28;
-        background: n.cur ? Theme.hi : (n.lane >= 0 ? Theme.lanes[Math.mod(n.lane, 8)].with-alpha(n.on ? 0.95 : 0.35) : (n.on ? Theme.c1 : Theme.cell-off));
+        background: n.cur ? Theme.hi : (n.lane >= 0 ? Theme.lanes[Math.mod(n.lane, 8)].with-alpha(n.on ? 0.95 : 0.35) : (n.on ? Theme.c1 : Theme.border.with-alpha(0.85)));
         border-width: linked ? 2px : 1px;
         border-color: linked ? Theme.hi : (n.lane >= 0 ? Theme.lanes[Math.mod(n.lane, 8)] : Theme.border);
         // Canvas labels scale with the drawing, so they follow the node radius, not a text role.
@@ -914,7 +918,7 @@ component TickRail inherits Rectangle {
         Text {
             width: parent.width; height: parent.height; text: root.two-digit(i);
             color: root.host(i) == root.current ? Theme.on-accent : Theme.text-muted;
-            font-size: 7px; letter-spacing: 0.4px;
+            font-size: 9px; letter-spacing: 0.4px;
             horizontal-alignment: center; vertical-alignment: center;
         }
     }
@@ -1661,6 +1665,15 @@ export component AppWindow inherits Window {
             }
             HorizontalLayout {
                 height: 20px; spacing: 8px;
+                Rectangle {
+                    width: 12px; height: parent.height; background: transparent;
+                    Path {
+                        x: 0px; y: 4px; width: 12px; height: 12px;
+                        viewbox-width: 12; viewbox-height: 12;
+                        commands: "M2.2 4.4 C2.2 3 3.9 2 6 2 C8.1 2 9.8 3 9.8 4.4 C9.8 5.8 8.1 6.8 6 6.8 C3.9 6.8 2.2 5.8 2.2 4.4 Z M2.2 4.4 V8.2 C2.2 9.6 3.9 10.6 6 10.6 C8.1 10.6 9.8 9.6 9.8 8.2 V4.4 M3.2 0.8 L5.2 3.2 M8.8 0.8 L6.8 3.2";
+                        fill: transparent; stroke: Theme.text; stroke-width: 1.1px;
+                    }
+                }
                 Text { text: "NRUM SEQ"; color: Theme.text; font-size: Type.label; letter-spacing: 2.4px; vertical-alignment: center; }
                 Rectangle { width: 1px; height: 10px; background: Theme.border; }
                 Text { text: root.track-name != "" ? root.track-name : "CH 01"; color: Theme.text-muted; font-size: Type.label; letter-spacing: 2.4px; vertical-alignment: center; overflow: elide; }
@@ -1678,7 +1691,7 @@ export component AppWindow inherits Window {
                         }
                         scroll-event(e) => {
                             if (e.delta-y != 0px) {
-                                root.set-rate((root.rate + (e.delta-y > 0px ? 1 : -1)).clamp(0, root.rate-names.length - 1));
+                                root.set-rate((root.rate + (e.delta-y > 0px ? -1 : 1)).clamp(0, root.rate-names.length - 1));
                                 accept
                             } else {
                                 reject
@@ -2226,11 +2239,6 @@ export component AppWindow inherits Window {
                         : "\{root.cells} STEPS · \{root.bar-count} \{root.bars-label()}";
                     color: Theme.text-muted; font-size: Type.caption;
                 }
-                Rectangle { width: 1px; height: 10px; background: Theme.border; }
-                Rectangle {
-                    width: 14px; height: 14px; border-width: 1px; border-color: Theme.border;
-                    Text { width: parent.width; height: parent.height; text: "R"; color: Theme.text; font-size: Type.label; horizontal-alignment: center; vertical-alignment: center; }
-                }
             }
         }
         }
@@ -2296,8 +2304,47 @@ export component AppWindow inherits Window {
                 Text { text: "SETTINGS"; color: Theme.c1; font-size: Type.title; font-weight: 700; vertical-alignment: center; }
                 Rectangle { width: 74px; height: 24px; border-radius: 0px; background: close-settings.has-hover ? Theme.hi : Theme.control; Text { text: "CLOSE"; color: close-settings.has-hover ? Theme.on-accent : Theme.text; font-size: Type.caption; horizontal-alignment: center; vertical-alignment: center; } close-settings := TipTouch { hint: "Close settings"; clicked => { root.settings-open = false; } } }
             }
+            Text { text: "UI SCALE"; color: Theme.text-muted; font-size: Type.caption; font-weight: 700; letter-spacing: 0.5px; }
+            Selector { width: 266px; options: ["60%", "70%", "80%", "90%", "100%"]; current: root.ui-scale-index; text-size: Type.caption; wheel-steps: false; selected(i) => { root.set-ui-scale(i); } }
+            Text { text: "Scales the whole editor view. 100% is the maximum."; color: Theme.text-muted; font-size: Type.value; wrap: word-wrap; }
             Text { text: "COLOUR THEME"; color: Theme.text-muted; font-size: Type.caption; font-weight: 700; letter-spacing: 0.5px; }
             Selector { options: ["Amber", "Ice", "Magenta", "Cyan"]; current: root.theme-index; text-size: Type.caption; selected(i) => { root.set-theme(i); } }
+            Text { text: "MIDI EXPORT FOLDER"; color: Theme.text-muted; font-size: Type.caption; font-weight: 700; letter-spacing: 0.5px; }
+            Rectangle {
+                height: 26px; border-radius: 0px;
+                background: Theme.control; border-width: 1px; border-color: Theme.border;
+                midi-input := TextInput {
+                    x: 6px; width: parent.width - 12px; height: parent.height;
+                    text <=> root.midi-folder; color: Theme.text; font-size: Type.caption;
+                    vertical-alignment: center;
+                    edited => { root.set-midi-folder(self.text); }
+                    accepted => { root.commit-midi-folder(self.text); }
+                    changed has-focus => {
+                        if (!midi-input.has-focus) { root.commit-midi-folder(self.text); }
+                    }
+                }
+                Text {
+                    x: 8px; width: parent.width - 16px; height: parent.height;
+                    text: root.midi-folder == "" && !midi-input.has-focus ? root.midi-folder-placeholder : "";
+                    color: Theme.text-muted; font-size: Type.dense;
+                    vertical-alignment: center; overflow: elide;
+                }
+            }
+            Rectangle {
+                height: 26px; border-radius: 4px;
+                background: root.picker-running ? Theme.control : (picker-touch.has-hover ? Theme.control-hover : Theme.control);
+                Text {
+                    x: 8px; width: parent.width - 16px; height: parent.height;
+                    text: root.picker-running ? "CHOOSING FOLDER..." : "CHOOSE FOLDER";
+                    color: root.picker-running ? Theme.text-muted : Theme.text;
+                    font-size: Type.caption; vertical-alignment: center;
+                }
+                picker-touch := TipTouch {
+                    hint: root.picker-running ? "Waiting for the system folder picker" : "Open the system folder picker";
+                    clicked => { if (!root.picker-running) { root.pick-midi-folder(); } }
+                }
+            }
+            Text { text: root.export-status != "" ? root.export-status : "Click to edit or paste with Ctrl+V; Enter applies the path. Empty uses the per-user default."; color: Theme.text-muted; font-size: Type.value; wrap: word-wrap; }
             Text { text: "STARTING POINTS"; color: Theme.text-muted; font-size: Type.caption; font-weight: 700; letter-spacing: 0.5px; }
             HorizontalLayout {
                 spacing: 3px; height: 24px;
@@ -2338,11 +2385,7 @@ export component AppWindow inherits Window {
                 Text { x: 8px; width: parent.width - 16px; text: root.lfo-ui ? "LFO RACK: ON" : "LFO RACK: OFF"; color: root.lfo-ui ? Theme.on-accent : Theme.text; font-size: Type.caption; vertical-alignment: center; }
                 lfo-touch := TipTouch { hint: "Show the LFO rack and enable saved LFO links"; clicked => { root.toggle-lfo-ui(); } }
             }
-            Text { text: "Shows the four LFO cells and modulation matrix. Off disables LFO modulation; saved links stay in the project."; color: Theme.text-muted; font-size: Type.value; wrap: word-wrap; }
-            Text { text: "LFO values refresh on loop start/repeat; DAW LFOs are recommended for continuous modulation."; color: Theme.text-muted; font-size: Type.value; wrap: word-wrap; }
-            Text { text: "UI SCALE"; color: Theme.text-muted; font-size: Type.caption; font-weight: 700; letter-spacing: 0.5px; }
-            Selector { width: 266px; options: ["60%", "70%", "80%", "90%", "100%"]; current: root.ui-scale-index; text-size: Type.caption; selected(i) => { root.set-ui-scale(i); } }
-            Text { text: "Scales the whole editor view. 100% is the maximum."; color: Theme.text-muted; font-size: Type.value; wrap: word-wrap; }
+            Text { text: "Four LFO cells and their links. Off disables modulation; links persist. Values refresh each loop."; color: Theme.text-muted; font-size: Type.value; wrap: word-wrap; }
             Rectangle {
                 height: 26px; border-radius: 0px;
                 background: root.reduce-motion ? Theme.c1 : (motion-touch.has-hover ? Theme.control-hover : Theme.control);
@@ -2358,42 +2401,6 @@ export component AppWindow inherits Window {
                 logging-touch := TipTouch { hint: "Write parameter snapshots to nrum-seq.log"; clicked => { root.toggle-logging(); } }
             }
             Text { text: "Writes mode and parameter snapshots to nrum-seq.log in your home folder."; color: Theme.text-muted; font-size: Type.value; wrap: word-wrap; }
-            Text { text: "MIDI EXPORT FOLDER"; color: Theme.text-muted; font-size: Type.caption; font-weight: 700; letter-spacing: 0.5px; }
-            Rectangle {
-                height: 26px; border-radius: 0px;
-                background: Theme.control; border-width: 1px; border-color: Theme.border;
-                midi-input := TextInput {
-                    x: 6px; width: parent.width - 12px; height: parent.height;
-                    text <=> root.midi-folder; color: Theme.text; font-size: Type.caption;
-                    vertical-alignment: center;
-                    edited => { root.set-midi-folder(self.text); }
-                    accepted => { root.commit-midi-folder(self.text); }
-                    changed has-focus => {
-                        if (!midi-input.has-focus) { root.commit-midi-folder(self.text); }
-                    }
-                }
-                Text {
-                    x: 8px; width: parent.width - 16px; height: parent.height;
-                    text: root.midi-folder == "" && !midi-input.has-focus ? root.midi-folder-placeholder : "";
-                    color: Theme.text-muted; font-size: Type.dense;
-                    vertical-alignment: center; overflow: elide;
-                }
-            }
-            Rectangle {
-                height: 26px; border-radius: 4px;
-                background: root.picker-running ? Theme.control : (picker-touch.has-hover ? Theme.control-hover : Theme.control);
-                Text {
-                    x: 8px; width: parent.width - 16px; height: parent.height;
-                    text: root.picker-running ? "CHOOSING FOLDER..." : "CHOOSE FOLDER";
-                    color: root.picker-running ? Theme.text-muted : Theme.text;
-                    font-size: Type.caption; vertical-alignment: center;
-                }
-                picker-touch := TipTouch {
-                    hint: root.picker-running ? "Waiting for the system folder picker" : "Open the system folder picker";
-                    clicked => { if (!root.picker-running) { root.pick-midi-folder(); } }
-                }
-            }
-            Text { text: root.export-status != "" ? root.export-status : "Click to edit or paste with Ctrl+V; Enter applies the path. Empty uses the per-user default."; color: Theme.text-muted; font-size: Type.value; wrap: word-wrap; }
             // Push the contact block to the bottom of the panel; the controls stay top-aligned.
             Rectangle { vertical-stretch: 1; }
             // Credit rows are flush; this nested layout removes the inter-row spacing.

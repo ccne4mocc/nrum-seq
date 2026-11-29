@@ -23,6 +23,12 @@ pub(super) fn generate(p: &GenParams) -> Pattern {
             }
             let peak = z > prev_z && z > 1.0 + tr as f32 * 0.5;
             prev_z = z;
+            // Publish lane 0's orbit so the panel draws the same trajectory the onsets came from.
+            // The fixed bounds cover the Lorenz attractor at sigma=10, rho=28, beta=8/3.
+            if tr == 0 {
+                out.orbit[i] = ((x + 22.0) / 44.0).clamp(0.0, 1.0);
+                out.theta[i] = (z / 50.0).clamp(0.0, 1.0);
+            }
             let mut hit = (peak || i == 0) && rng.unit() < p.density.clamp(0.0,1.0);
             if hit && tr > 0 && (0..tr).all(|k| out.hit[k][i]) { hit = false; }
             let accent = if hit { (z.abs()/30.0).min(1.0) } else { 0.0 };

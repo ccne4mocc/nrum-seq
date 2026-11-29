@@ -1855,6 +1855,14 @@ mod tests {
             normalize_folder_for(r"C:\Users\Administrator\Desktop", true),
             r"C:\Users\Administrator\Desktop"
         );
+        assert_eq!(
+            normalize_folder_for(r"C:/Users\Administrator/Music", true),
+            r"C:\Users\Administrator\Music"
+        );
+        assert_eq!(
+            normalize_folder_for(r"C:\Users/Administrator\Music", true),
+            r"C:\Users\Administrator\Music"
+        );
         // Explorer's "Copy as path" adds quotes; pasting them must not create a folder named
         // `"C:\...`.
         assert_eq!(
@@ -2463,6 +2471,151 @@ mod tests {
             for p in &buffer { out.write_all(&[p.r, p.g, p.b]).unwrap(); }
         }
         println!("wrote {} frames to {}", frame_count, dir.display());
+    }
+
+    /// Parameters chosen so each generator's panel shows the structure it is named for.
+    fn gif_params(kind: Mode) -> GenParams {
+        let (steps, pulses, density, phase, ca_rule, symmetry, osc_wave, osc_rate, seed) = match kind {
+            Mode::Euclidean => (16, 5, 0.65, 0.0, 30, 4, 0, 2.0, 0.271),
+            Mode::Oscillator => (16, 8, 0.65, 0.0, 30, 4, 2, 2.0, 0.271),
+            Mode::RaisedCosine => (16, 8, 0.65, 0.25, 30, 4, 0, 2.0, 0.271),
+            Mode::Slowcat => (32, 5, 0.80, 0.0, 30, 4, 0, 2.0, 0.271),
+            Mode::ToussaintDistance => (16, 5, 0.65, 0.0, 30, 4, 0, 2.0, 0.271),
+            Mode::WellFormed => (16, 5, 1.0, 0.0, 30, 4, 0, 2.0, 0.271),
+            Mode::LSystem => (64, 10, 0.70, 0.0, 30, 1, 0, 2.0, 0.271),
+            Mode::PhaseShift => (32, 7, 0.80, 0.25, 30, 4, 0, 2.0, 0.271),
+            Mode::Polyrhythm => (16, 8, 0.80, 0.0, 30, 4, 0, 2.0, 0.271),
+            Mode::Syncopation => (16, 6, 0.65, 0.0, 30, 4, 0, 2.0, 0.271),
+            Mode::EuclideanSwing => (16, 5, 0.65, 0.0, 30, 4, 0, 2.0, 0.271),
+            Mode::Markov => (16, 8, 0.70, 0.0, 30, 4, 0, 2.0, 0.271),
+            Mode::Bernoulli => (32, 5, 0.50, 0.0, 30, 4, 0, 2.0, 0.271),
+            Mode::Genetic => (16, 5, 0.50, 0.0, 30, 4, 0, 2.0, 0.271),
+            Mode::Brownian => (64, 5, 0.30, 0.2, 30, 4, 0, 2.0, 0.271),
+            Mode::LevyFlight => (64, 5, 0.30, 0.0, 30, 4, 0, 2.0, 0.271),
+            Mode::Logistic => (32, 8, 0.70, 0.0, 30, 4, 0, 2.0, 0.30),
+            Mode::PebbleBox => (32, 6, 0.75, 0.0, 128, 4, 0, 2.0, 0.271),
+            Mode::Kuramoto => (64, 8, 0.80, 0.0, 30, 4, 0, 2.0, 0.271),
+            Mode::ReactionDiffusion => (64, 5, 0.60, 0.0, 30, 4, 0, 2.0, 0.271),
+            Mode::Lorenz => (64, 5, 0.80, 0.0, 30, 4, 0, 2.0, 0.271),
+            Mode::Arnold => (16, 5, 0.60, 0.2, 30, 4, 0, 2.0, 0.271),
+            Mode::TentMap => (64, 5, 0.70, 0.0, 30, 4, 0, 2.0, 0.20),
+            Mode::HenonMap => (64, 5, 0.70, 0.0, 30, 4, 0, 2.0, 0.271),
+            Mode::Cantor => (81, 5, 1.0, 0.0, 30, 4, 0, 2.0, 0.271),
+            Mode::Cellular => (32, 8, 0.50, 0.0, 30, 4, 0, 2.0, 0.271),
+            Mode::Life => (64, 8, 0.65, 0.0, 0, 4, 0, 2.0, 0.271),
+            Mode::Eulerian => (16, 2, 0.70, 0.0, 30, 4, 0, 2.0, 0.271),
+            Mode::Phyllotaxis => (32, 8, 0.65, 0.0, 30, 4, 0, 2.0, 0.271),
+            Mode::Crystallographic => (16, 6, 0.65, 0.0, 30, 4, 0, 2.0, 0.271),
+            Mode::Hilbert => (16, 3, 0.70, 0.25, 30, 4, 0, 2.0, 0.271),
+            Mode::Ulam => (64, 8, 0.60, 0.0, 30, 4, 0, 2.0, 0.271),
+            Mode::Sieve => (32, 2, 0.70, 0.0, 60, 4, 0, 2.0, 0.271),
+            Mode::Fibonacci => (64, 5, 0.65, 0.0, 30, 4, 0, 2.0, 0.271),
+            Mode::Sturmian => (64, 5, 1.0, 0.5, 30, 4, 0, 2.0, 0.271),
+            Mode::Vuza => (32, 5, 0.50, 0.0, 16, 4, 0, 2.0, 0.271),
+            Mode::ThueMorse => (64, 12, 0.70, 0.0, 30, 4, 0, 2.0, 0.271),
+            Mode::RudinShapiro => (64, 12, 0.70, 0.0, 30, 4, 0, 2.0, 0.271),
+            Mode::AfricanBell => (24, 5, 1.0, 0.0, 30, 4, 0, 2.0, 0.271),
+            Mode::PhaseCanon => (32, 5, 0.80, 0.0, 30, 4, 0, 2.0, 0.271),
+        };
+        GenParams {
+            kind, steps, length: steps as f32, pulses, density, phase,
+            ca_rule, symmetry, osc_wave, osc_rate, seed,
+            ..GenParams::default()
+        }
+    }
+
+    /// Render the amber mode tour for `assets/nrum-seq.gif`.
+    #[test]
+    #[ignore = "writes the mode-tour frames"]
+    fn write_mode_gif_frames() {
+        use slint::platform::software_renderer::{MinimalSoftwareWindow, RepaintBufferType};
+        use slint::platform::{Platform, WindowAdapter};
+        use std::io::Write as _;
+        use std::rc::Rc;
+        use std::time::{Duration, Instant};
+
+        struct TestPlatform { window: Rc<MinimalSoftwareWindow>, start: Instant }
+        impl Platform for TestPlatform {
+            fn create_window_adapter(&self) -> Result<Rc<dyn WindowAdapter>, slint::PlatformError> {
+                Ok(self.window.clone())
+            }
+            fn duration_since_start(&self) -> Duration { self.start.elapsed() }
+        }
+
+        let window = MinimalSoftwareWindow::new(RepaintBufferType::NewBuffer);
+        slint::platform::set_platform(Box::new(TestPlatform { window: window.clone(), start: Instant::now() })).unwrap();
+        window.set_size(slint::PhysicalSize::new(WIDTH, HEIGHT));
+        let ui = AppWindow::new().unwrap();
+        let p = DrumParams::default();
+        ui.set_mode_names(ModelRc::new(VecModel::from(
+            Mode::variants().iter().map(|n| SharedString::from(*n)).collect::<Vec<_>>(),
+        )));
+        ui.set_rail_order(ModelRc::new(VecModel::from(
+            Mode::display_order().iter().map(|mode| mode.to_index() as i32).collect::<Vec<_>>(),
+        )));
+        ui.set_wave_names(ModelRc::new(VecModel::from(
+            OscWave::variants().iter().map(|name| SharedString::from(*name)).collect::<Vec<_>>(),
+        )));
+        ui.set_wave_paths(ModelRc::new(VecModel::from(
+            view::wave_icon_paths().into_iter().map(SharedString::from).collect::<Vec<_>>(),
+        )));
+        ui.set_preset_names(ModelRc::new(VecModel::from(
+            PRESETS.iter().map(|preset| SharedString::from(preset.name)).collect::<Vec<_>>(),
+        )));
+        ui.set_version(SharedString::from(env!("CARGO_PKG_VERSION")));
+        let colors = crate::Theme::Amber.colors();
+        let palette = ui.global::<Theme>();
+        palette.set_c1(rgb(colors[0])); palette.set_c2(rgb(colors[1])); palette.set_c3(rgb(colors[2]));
+        palette.set_hi(rgb(colors[3])); palette.set_bg1(rgb(colors[4])); palette.set_bg2(rgb(colors[5])); palette.set_bg3(rgb(colors[6]));
+        palette.set_surface(rgb(colors[7])); palette.set_control(rgb(colors[8])); palette.set_control_hover(rgb(colors[9]));
+        palette.set_text(rgb(colors[10])); palette.set_text_muted(rgb(colors[11])); palette.set_border(rgb(colors[12]));
+        palette.set_cell_off(rgb(colors[13])); palette.set_on_accent(rgb(colors[14]));
+        ui.global::<FocusRing>().set_color(rgb(colors[3]));
+        ui.set_theme_index(crate::Theme::Amber.to_index() as i32);
+        ui.set_steps_per_beat(4);
+        ui.set_steps_per_bar(16);
+        ui.show().unwrap();
+
+        let dir = std::env::temp_dir().join("nrum-seq-gif");
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let mut buffer = vec![slint::Rgb8Pixel::new(0, 0, 0); (WIDTH * HEIGHT) as usize];
+        let mut frame = 0usize;
+        let links = Mutex::new(Vec::<LinkMark>::new());
+        for kind in Mode::display_order() {
+            let g = gif_params(kind);
+            let pattern = crate::sequence::generate(&g);
+            let n = g.steps;
+            ui.set_mode(kind.to_index() as i32);
+            ui.set_steps(n as f32);
+            ui.set_pattern_steps(n as i32);
+            ui.set_pulses(g.pulses as f32);
+            ui.set_density(g.density);
+            ui.set_probability(g.probability);
+            ui.set_velocity(g.velocity);
+            ui.set_gate(p.gate.value());
+            ui.set_seed(g.seed);
+            ui.set_phase(g.phase);
+            ui.set_osc_rate(g.osc_rate);
+            ui.set_osc_wave(g.osc_wave as i32);
+            ui.set_ca_rule(g.ca_rule as f32);
+            ui.set_symmetry(g.symmetry as f32);
+            ui.set_mode_math(SharedString::from(crate::help::math(&g)));
+            for cur in [0usize, n / 2] {
+                let cur = cur.min(n - 1) as i32;
+                ui.set_current_step(cur);
+                push_view(&ui, &view::build(&g, &pattern, cur), &links);
+                ui.set_tracks(ModelRc::new(VecModel::from(track_rows(&p, &pattern, &g, cur))));
+                slint::platform::update_timers_and_animations();
+                window.draw_if_needed(|renderer| { renderer.render(&mut buffer, WIDTH as usize); });
+                let path = dir.join(format!("frame-{frame:03}.ppm"));
+                let mut out = std::io::BufWriter::new(std::fs::File::create(&path).unwrap());
+                write!(out, "P6\n{WIDTH} {HEIGHT}\n255\n").unwrap();
+                for px in &buffer { out.write_all(&[px.r, px.g, px.b]).unwrap(); }
+                frame += 1;
+            }
+        }
+        println!("wrote {frame} frames to {}", dir.display());
     }
 
     /// Render one frame per mode plus a long-pattern frame. Ignored: developer contact sheet.

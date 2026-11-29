@@ -59,13 +59,13 @@ The `Mode` enum in `src/modes.rs`, `Mode::GROUPS` (the one display order used by
 | 17 | Pebble Box | Animated pebble box; eight lane pebbles at their recorded per-step positions |
 | 18 | Kuramoto Lanes | Eight phase pointers, their trails and the mean phase vector on one circle |
 | 19 | Reaction-Diffusion | Activator curve and threshold |
-| 20 | Lorenz Attractor | Butterfly path and current orbit |
+| 20 | Lorenz Attractor | Butterfly path, every orbit sample and the current playhead |
 | 21 | Arnold Circle Map | Phasor trajectory; Ω from Pulses, K from Density, onsets are phase wraps |
 | 22 | Tent Map | Return map `y = mu·min(x,1−x)` plus orbit dots |
 | 23 | Henon Map | Attractor path from the published `orbit`/`theta` |
 | 24 | Cantor Set | Surviving Cantor intervals and onsets |
-| 25 | Cellular Automaton | Ring-based CA history / space-time cells, each lane's own selected generation marked |
-| 26 | Life-like CA | 16×8 torus grid, live cells per lane row |
+| 25 | Cellular Automaton | Ring-based CA history / space-time cells, each lane's own selected generation marked; dead generations stay dim |
+| 26 | Life-like CA | 16×8 torus grid, every cell drawn: dead cells dim, live cells per lane row |
 | 27 | Eulerian | Directed state-transition graph |
 | 28 | Golden Ratio / Phyllotaxis | Sampled √i rosette of the 1/φ rotation (at most 128 groups), per-lane primary and secondary trigger arcs, aggregated lane density per group, and the 1/φ³ rule as its own inner band |
 | 29 | Crystallographic | Eight-lane symmetry lattice with unit-cell axes |

@@ -195,10 +195,11 @@ Sessions created with the old `com.ndrum.ndrum` / `nDrum` IDs must replace the p
 
 - `clap-validator` passes 33 tests with 11 skipped and 0 failures on the pinned `nice-plug`
   fork; host-side state round-trips still need manual verification.
-- Windows/MinGW builds scan, load and process under Wine/REAPER, but have not been run on real
-  Windows. REAPER's bridged VST3 editor path is a known failure mode; run unbridged.
+- Manual host smoke tests pass for v1.0.6 on Windows 11 (Bitwig Studio and REAPER; CLAP and VST3;
+  MinGW build) and on CachyOS Linux (Ardour VST3; Bitwig Studio and REAPER, CLAP and VST3).
+- REAPER's bridged VST3 editor path is a known failure mode; run unbridged.
 - macOS is not configured.
-- Fixed UI size (860×768), with no separate scaling preference.
+- Fixed logical UI size (860×768 at 100%), with a 60–100% editor scale in Settings.
 - Screen readers are a decided gap for this release: the controls declare roles and labels, but the
   vendored Slint backend produces no accessibility tree. Keyboard operation and visible focus are
   complete; see `docs/ACCESSIBILITY.md`.

@@ -38,12 +38,13 @@ per topic rather than separate plans and status reports.
 `assets/` holds the README GIF. It is rendered headlessly from the real Slint UI, not screen-captured:
 
 ```sh
-cargo test --lib write_ui_frames -- --ignored --nocapture   # writes PPM frames to the temp dir
-magick -delay 12 -loop 0 <tmp>/nrum-seq-frames/frame-*.ppm assets/nrum-seq.gif
+cargo test --lib write_mode_gif_frames -- --ignored --nocapture   # writes PPM frames to the temp dir
+magick -delay 9 -loop 0 <tmp>/nrum-seq-gif/frame-*.ppm -layers Optimize assets/nrum-seq.gif
 ```
 
-The frame test feeds the UI a fixture pattern and a synthetic melody, then advances the playhead one
-step per frame. Keep the frame count and delay so the loop closes seamlessly.
+The mode-tour test walks the display order in the Amber theme with a curated parameter snapshot per
+generator, draws each mode twice (start and mid-loop) and writes the frames. Keep the frame count and
+delay so the loop closes cleanly.
 
 ## Shared UI
 

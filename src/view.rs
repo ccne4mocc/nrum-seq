@@ -669,29 +669,27 @@ pub fn build(params: &GenParams, p: &Pattern, cur: i32) -> View {
             }
         }
         Mode::Lorenz => {
-            // Butterfly body: draw the attractor orbit for lane 0, colour the current point.
-            let mut x = 0.1 + (params.seed * 0.7).clamp(0.0, 0.6);
-            let mut y = 0.0;
-            let mut z = 25.0;
+            // The generator publishes lane 0's normalized (x, z). Draw that exact path and mark
+            // every sample, so rests stay visible between the onsets.
+            let at = |i: usize| {
+                let x = p.orbit[i] * 44.0 - 22.0;
+                let z = p.theta[i] * 50.0;
+                ((C + x * 5.0).clamp(10.0, 200.0), (C - (z - 25.0) * 3.0).clamp(10.0, 200.0))
+            };
             let mut prev: Option<(f32, f32)> = None;
             for i in 0..n {
-                for _ in 0..10 {
-                    let dx = 10.0 * (y - x);
-                    let dy = x * (28.0 - z) - y;
-                    let dz = x * y - (8.0 / 3.0) * z;
-                    x += dx * 0.01; y += dy * 0.01; z += dz * 0.01;
-                }
-                let px = C + x * 5.0;
-                let py = C - (z - 25.0) * 3.0;
-                let (px, py) = (px.clamp(10.0, 200.0), py.clamp(10.0, 200.0));
+                let (px, py) = at(i);
                 if let Some((lx, ly)) = prev { mv(&mut v.lines, lx, ly); ln(&mut v.lines, px, py); }
                 prev = Some((px, py));
-                if p.hit[0][i] {
-                    v.nodes.push(Node { x: px, y: py, r: 2.6, on: true, cur: play == Some(i), label: String::new(), lane: u8::MAX, link_step: i as i32, link_lane: 0, link_len: 1 });
-                }
-            }
-            if let Some((px, py)) = prev {
-                v.nodes.push(Node { x: px, y: py, r: 5.0, on: true, cur: true, label: String::new(), lane: u8::MAX, link_step: n.saturating_sub(1) as i32, link_lane: 0, link_len: 1 });
+                let hit = p.hit[0][i];
+                v.nodes.push(Node {
+                    x: px, y: py,
+                    r: if hit { 2.6 } else { 1.4 },
+                    on: hit,
+                    cur: play == Some(i),
+                    label: String::new(), lane: u8::MAX,
+                    link_step: i as i32, link_lane: 0, link_len: 1,
+                });
             }
         }
         Mode::Arnold => {
@@ -1014,6 +1012,44 @@ mod tests {
                 view.nodes.iter().all(|n| n.link_step >= 0 && (n.link_step as usize) + n.link_len as usize <= 256),
                 "{kind:?} linked outside the pattern"
             );
+        }
+    }
+    #[test]
+    fn lorenz_draws_every_sample_from_the_published_orbit() {
+        let g = GenParams {
+            kind: Mode::Lorenz, steps: 64, density: 0.8, probability: 1.0,
+            ..GenParams::default()
+        };
+        let p = generate(&g);
+        let view = build(&g, &p, 7);
+        assert_eq!(view.nodes.len(), 64, "every orbit sample should be drawn");
+        for i in 0..64 {
+            let node = view.nodes.iter()
+                .find(|n| n.link_step == i as i32 && n.link_lane == 0)
+                .unwrap_or_else(|| panic!("step {i} has no orbit mark"));
+            assert_eq!(node.on, p.hit[0][i], "step {i} onset state");
+            assert_eq!(node.cur, i == 7, "step {i} playhead");
+            assert!(node.x.is_finite() && node.y.is_finite());
+        }
+    }
+    #[test]
+    fn automata_draw_a_mark_for_every_cell_even_when_dead() {
+        for kind in [Mode::Life, Mode::Cellular] {
+            let g = GenParams {
+                kind, steps: 64, pulses: 4, density: 0.5, probability: 1.0,
+                ..GenParams::default()
+            };
+            let p = generate(&g);
+            let view = build(&g, &p, 0);
+            let expected = match kind {
+                Mode::Life => life_cols * life_rows,
+                Mode::Cellular => CA_ROWS * 64,
+                _ => unreachable!(),
+            };
+            assert_eq!(view.nodes.len(), expected, "{kind:?} dropped cells");
+            assert!(view.nodes.iter().any(|n| n.on), "{kind:?} has no live cell");
+            assert!(view.nodes.iter().any(|n| !n.on), "{kind:?} has no dead cell");
+            assert!(view.nodes.iter().all(|n| (0..64).contains(&(n.link_step as usize))));
         }
     }
     #[test]

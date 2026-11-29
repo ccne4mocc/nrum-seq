@@ -11,16 +11,16 @@ combination. Everything else is **untested**, even when the plug-in bundles and 
 - Build command: `cargo xtask bundle nrum-seq --release`
 - Date: 2026-11-29
 
-The automated checks below were re-run for 1.0.6. The manual host rows below were recorded against
-the 1.0.0 code and have not been re-run for 1.0.6. Each manual row carries the date it was run, and
-the Windows rows refer to the MinGW cross-built bundle. The `Build` workflow uploads an MSVC
-build instead, which has not been loaded in any host.
+The automated checks below were re-run for 1.0.6. The manual host rows were re-run by hand
+against the 1.0.6 bundles on 2026-11-29: Windows 11 with the MinGW build and CachyOS Linux with
+the native build. The `Build` workflow uploads an MSVC build instead, which has still not been
+loaded on real Windows.
 
 ## Automated checks
 
 | Check | Result | Notes |
 |---|---|---|
-| `cargo test --lib` | **pass** | 262 passed, 5 ignored (2026-11-29, Rust 1.99). |
+| `cargo test --lib` | **pass** | 264 passed, 6 ignored (2026-11-29, Rust 1.99). |
 | Carla CLAP discovery | **pass** | `carla-discovery-native CLAP target/bundled/nrum-seq.clap` reports name `nrum seq`, label `com.nrumseq.nrumseq`, category `utility`, and the expected CLAP extensions (`clap.gui`, `clap.params`, `clap.latency`, …). |
 | Carla VST3 discovery | **pass** | `carla-discovery-native VST3 target/bundled/nrum-seq.vst3` reports name `nrum seq`, label, maker, category `synth` and 84 input parameters. Requires the pinned nice-plug fork that defers activation until `setupProcessing()`. |
 | CLAP validator | **pass** | `clap-validator 0.4.1`: **33 passed, 0 failed, 11 skipped** (2026-11-28). The pinned nice-plug fork bounds malformed state lengths and rescans parameter values after a state load. |
@@ -37,15 +37,20 @@ category can change MIDI routing.
 
 | Host | Version | OS | API | Status | Notes |
 |---|---|---|---|---|---|
-| REAPER | 7.83 | Linux x86_64 | CLAP | untested | Bundle builds; not yet scanned/loaded interactively. |
-| REAPER | 7.83 | Linux x86_64 | VST3 | untested | Bundle builds; not yet scanned/loaded interactively. |
-| Bitwig Studio | installed | Linux x86_64 | CLAP | untested | Not exercised. |
+| REAPER | 7.83 | CachyOS Linux x86_64 | CLAP | **verified on 2026-11-29** | Manual pass on the v1.0.6 native bundle. |
+| REAPER | 7.83 | CachyOS Linux x86_64 | VST3 | **verified on 2026-11-29** | Manual pass on the v1.0.6 native bundle. |
+| Bitwig Studio | installed | CachyOS Linux x86_64 | CLAP | **verified on 2026-11-29** | Manual pass on the v1.0.6 native bundle. |
+| Bitwig Studio | installed | CachyOS Linux x86_64 | VST3 | **verified on 2026-11-29** | Manual pass on the v1.0.6 native bundle. |
+| Ardour | installed | CachyOS Linux x86_64 | VST3 | **verified on 2026-11-29** | Manual pass on the v1.0.6 native bundle; Ardour does not host CLAP. |
 | Carla | installed | Linux x86_64 | CLAP | untested | Discovery passes; load/editor/MIDI not exercised. |
 | Carla | installed | Linux x86_64 | VST3 | untested | Discovery passes; host load/editor/MIDI not exercised. |
-| REAPER | 7.83 | Windows x64 under Wine 11.5 | CLAP | **verified on 2026-10-28** | Cross-compiled MinGW build scans, loads, processes and shows the full editor. |
-| REAPER | 7.83 | Windows x64 under Wine 11.5 | VST3 | **verified on 2026-10-28** | Same build; editor unbridged. |
-| REAPER | 7.83 | real Windows x64 | CLAP/VST3 | untested | No real Windows machine available. |
-| REAPER | 7.83 | Windows x64 | VST3 | **known failure in bridge mode** | The editor does not appear when REAPER bridges the VST3. Run unbridged until the editor-parenting path is investigated. |
+| REAPER | 7.83 | Windows 11 x64 (MinGW) | CLAP | **verified on 2026-11-29** | Manual pass on the v1.0.6 cross-compiled bundle. |
+| REAPER | 7.83 | Windows 11 x64 (MinGW) | VST3 | **verified on 2026-11-29** | Manual pass on the v1.0.6 cross-compiled bundle. |
+| Bitwig Studio | installed | Windows 11 x64 (MinGW) | CLAP | **verified on 2026-11-29** | Manual pass on the v1.0.6 cross-compiled bundle. |
+| Bitwig Studio | installed | Windows 11 x64 (MinGW) | VST3 | **verified on 2026-11-29** | Manual pass on the v1.0.6 cross-compiled bundle. |
+| REAPER | 7.83 | Windows x64 under Wine 11.5 | CLAP | **verified on 2026-10-28** | Historical row: cross-compiled MinGW build scans, loads, processes and shows the full editor. |
+| REAPER | 7.83 | Windows x64 under Wine 11.5 | VST3 | **verified on 2026-10-28** | Historical row: same build; editor unbridged. |
+| REAPER | 7.83 | Windows x64 | VST3 | **known failure in bridge mode** | Not retested in 1.0.6; run unbridged until the editor-parenting path is investigated. |
 | macOS | — | macOS | CLAP/VST3 | untested | No macOS build has been produced or loaded. |
 
 ## Manual checklist per host/API
@@ -54,8 +59,8 @@ Run every row in `RELEASE_CHECKLIST.md` and record `pass`, `fail` or `n/a` with 
 mark a host verified from a successful scan alone.
 
 The `Build` workflow runs tests on Linux and Windows on pushes to `main` and pull requests, and
-builds Linux and Windows artifacts on `v*` tags or manual dispatch. MSVC artifacts are still
-unverified on real Windows hardware.
+builds Linux and Windows artifacts on `v*` tags or manual dispatch. The MinGW bundle is verified on
+real Windows 11; MSVC artifacts are still unverified on real Windows hardware.
 
 ## Reproduce the automated checks
 
