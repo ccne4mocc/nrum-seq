@@ -4,15 +4,15 @@
 
 ![nrum seq demo](assets/nrum-seq.gif)
 
-So... first of all: **Heavy LLM Coding, architecture human-planned & tested, maintained and used.** 
+So... first of all: **Heavy LLM Coding, architecture human-planned, proof-read, tested, maintained and used.** 
 
-**This is an EARLY phase! Clock, generation, mode logic/function-wise, aswell as overall architecture and documents will be updated/polished over time.**
+**This is an early phase! Clock, generation, mode corresponding functionality, aswell as overall architecture and documents will be updated/polished over time.** 
 
-**The actual version is in concept & preperation status.**
+Feel free to give feedback and constructive criticism if you see optimization potential :)
 
 nrum seq is the percussive sibling of [nelody seq](https://github.com/ccne4mocc): the same
 architecture and editor layout, but with an eight-lane GM drum matrix instead of a right-to-left
-piano roll. It generates **MIDI note events, not audio**, over MIDI channel 10. Place it before a
+piano roll. It generates **MIDI note events, not audio**, over MIDI channel 10 / GM midi notes 36-50. Place it before a
 drum sampler or drum rack on an instrument track and use the plug-in as a generative drummer.
 
 ## Download
@@ -36,22 +36,26 @@ More details and install notes: [ccne4mocc.github.io](https://ccne4mocc.github.i
 
 This plugin grew out of lot of interessents in the last years, especially by starting to teach myself piano play and getting my head stuck in endless rabbit holes in music production & electronic music (and birds... and sound design... and music theory and so on lol). I was kinda unsatisfied with sequencers and generative stuff, also some where really unstable (looking at you HY-RPE), on the other side a variaty of plugins/software like strudl, supercollider and some other euclidian sequencers were awesome and really hooked me.
 
-The basis for this project were lot of other side projects/works and linux music projects, which brought me to the point to use my former IT experience to get back a bit into coding and use opencode to concretize, build and merge my sideproject mess & ideas into these 2 plugins. Cause I didn't plan to come so far from 5 smaller Projects and also uncertain to even publish, I messed up to have a cleaner longer history but whatever...
+The basis for this project were lot of other side projects/works and linux music projects, which brought me to the point to use my former IT experience to get back a bit into project/product management/building & coding and use opencode to concretize and merge my sideproject mess & ideas into these 2 plugins. Cause I didn't plan to come so far from smaller Projects and also uncertain to even publish, I messed up to have a cleaner longer history but whatever...
 
-Everything is deterministic and bounded for a given parameter snapshot and seed, so a pattern can be recalled, automated and exported. It allows for basic midi pattern creation out base pattern application, aswell as polymetric and polyrythm methods, acid slides, mode-pattern corresponding parameter modulation (still some infos/descriptions open to do for in-plugin clarity). High step ceiling to have fun with the *ähem* deterministic drawing / sequencer style -> just for the pleasent moments with some modes, their pattern logic, and it's visualization :3 try for first funny eye-brain-shenanigans: 
--> raised-cos threshold: with heigh steps/envelope cycle values,
--> euclidian-swing-hybrid: low/high steps, increase pulses.
--> arnold circle map: set steps whatever low/high, play around with rotation/coupling K values increasing/decreasing.
--> sturmian word: word slop automation makes funny suns :>
--> if you never saw cellular automatons: 8-100 steps, move around teh CA rule slider/parameter (yes that's this).
+Everything is deterministic and bounded for a given parameter snapshot and seed, so a pattern can be recalled, automated and exported. It allows for basic midi pattern creation out base pattern application, aswell as polymetric and polyrythm methods (no choose options at the moment for polyrythm/polymeter timing modes), acid slides, mode-pattern corresponding parameter modulation (still some infos/descriptions open to do for in-plugin clarity). 
+High step ceiling to have fun with the *ähem* deterministic drawing / visualization 
+try for some first funny eye-brain-shenanigan moments: 
+- raised-cos threshold: with heigh steps/envelope cycle values,
+- euclidian-swing-hybrid: low/high steps, increase pulses.
+- arnold circle map: set steps whatever low/high, play around with rotation/coupling K values increasing/decreasing.
+- sturmian word: word slop automation makes funny suns :>
+- if you never saw cellular automatons: 8-100 steps, move around teh CA rule slider/parameter (yes that's this).
 ... and so on...
 
-The plugin still needs polish and I'm also planning to add more modes from time to time and partially cleanup/slim-down. Also it can get  confusing with higher parameter values and some combinations, depending on modes. Nevertheless, having the limits loose was more fun (step ceiling can be increased in settings). Optimizing and giving more depth in the view/presentation is also somewhere on the list (first 1D/2D more work, but also 3D ideas). 
+The plugin still needs polish and I'm also planning to add more modes from time to time and partially cleanup/slim-down. A good part is done with the UI/Design overhaul and polishment. 
+Also it can get  confusing with higher parameter values and some combinations, depending on modes. Nevertheless, having the limits loose was more fun (step ceiling can be increased in settings). Optimizing and giving more depth in the view/presentation is also somewhere on the list (first 1D/2D more work, but also 3D ideas). 
+
 It's quite possible that I will smack both plugins into 1 in future, especially cause of agentic/coding workflows I'm trying around... let's see with further polishment.
 
-The windows variants are experimental, my focus is mainly on linux but they worked with my tests.
+The windows variants are experimental, but are now also being tested atleast in a windows vm by me. My focus is mainly on linux but if it works anywhere, why not?
 
-Enjoy :3
+Sorry for my rumbling, enjoy :3
 
 ## Highlights
 
@@ -67,7 +71,8 @@ Enjoy :3
   off by default in Settings; existing links persist and resume when it is enabled.
 - **Mode-aware Randomize** and per-length randomization with a scope mask.
 - **One-loop MIDI export** to a timestamped Standard MIDI File.
-- **Four themes** and built-in starting-point presets.
+- **Built-in starting-point presets** that write ordinary host parameters.
+- **Maintained by ADHD tunnels and interest rabbit holes** — and, of course, LLMs.
 
 ## Quick start
 
@@ -125,9 +130,13 @@ polarity and an enable toggle. The 2×2 rack and modulation matrix are off by de
 **LFO RACK** in Settings to show them and activate saved links. Links persist with the project,
 so switching the rack off and on again continues the same modulation.
 
+**For real-time modulation, use your DAW's LFO/modulator or an external MIDI modulator.** The
+built-in rack is loop- and note-sampled: generator targets update at loop boundaries and feel/tuning
+targets per note, so it is not a sample-accurate audio-rate modulator.
+
 Randomize draws from mode-aware palettes instead of uniform noise, so lengths, pulse counts,
 density, probability and velocity land on musically useful values. The scope mask can restrict
-randomization to Mode, Length, Rhythm, Tone or Feel.
+randomization to Mode, Length, Rhythm, Tone, Clock, Phase, Acid or Feel.
 
 ## Modes
 
@@ -189,7 +198,6 @@ Windows artifacts on `v*` tags and can also be dispatched manually from GitHub A
 ## Compatibility
 
 The 1.0.x line uses the host identity `com.nrumseq.nrumseq` (CLAP) and `nrum-seq` (VST3 class ID).
-Sessions created with the old `com.ndrum.ndrum` / `nDrum` IDs must replace the plug-in instance.
 
 ## Status and limitations
 
@@ -203,12 +211,9 @@ Sessions created with the old `com.ndrum.ndrum` / `nDrum` IDs must replace the p
 - Screen readers are a decided gap for this release: the controls declare roles and labels, but the
   vendored Slint backend produces no accessibility tree. Keyboard operation and visible focus are
   complete; see `docs/ACCESSIBILITY.md`.
-- MIDI export writes one loop into `~/Music/nrum-seq` (`%USERPROFILE%\Music\nrum-seq` on
-  Windows) by default; the folder can be typed, pasted with Ctrl+V or chosen with the system
-  folder picker in Settings, and is stored with the user settings. Both slash styles are accepted
-  and Windows stores the native separator, so Explorer opens the folder that was written. There
-  is no host project-path API.
-- Microtiming is step-wide and only positive delays are scheduled. Ratchets are capped at four.
+- MIDI export writes one loop into default user space folder or in defined folder path. The folder can be typed, pasted with Ctrl+V or chosen with the system folder picker in Settings, and is stored with the user settings. Both slash styles are accepted and Windows stores the native separator, so Explorer opens the folder that was written. 
+- Microtiming is step-wide and only positive delays are scheduled; negative offsets are stored
+  but not scheduled. Ratchets are capped at four.
 
 ## Project layout
 
