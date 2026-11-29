@@ -956,16 +956,23 @@ pub fn build(params: &GenParams, p: &Pattern, cur: i32) -> View {
         }
         Mode::EuclideanSwing | Mode::AfricanBell | Mode::PhaseCanon | Mode::Fibonacci | Mode::Genetic | Mode::Sturmian | Mode::Vuza => {
             circle(&mut v.edges, C, C, 90.0);
-            // At long pattern lengths, sample the ring instead of drawing up to 8k dots.
+            // At long pattern lengths, sample one hit per window instead of drawing up to 8k
+            // dots. Sampling by step missed hits between the samples; grouping hits keeps every
+            // region of the ring represented and lets the xray cover the whole window.
             let stride = n.div_ceil(96).max(1);
             for tr in 0..TRACKS {
-                for i in (0..n).step_by(stride) {
-                    if p.hit[tr][i] {
-                        let a = (i as f32 / n as f32) * std::f32::consts::TAU;
-                        let r = 30.0 + tr as f32 * 7.0;
-                        let (x, y) = (C + r * a.cos(), C + r * a.sin());
-                        v.nodes.push(Node { x, y, r: 3.0, on: true, cur: play == Some(i), label: String::new(), lane: u8::MAX, link_step: i as i32, link_lane: tr as u8, link_len: 1 });
-                    }
+                for g0 in (0..n).step_by(stride) {
+                    let g1 = (g0 + stride).min(n);
+                    let Some(i) = (g0..g1).find(|&i| p.hit[tr][i]) else { continue };
+                    let a = (i as f32 / n as f32) * std::f32::consts::TAU;
+                    let r = 30.0 + tr as f32 * 7.0;
+                    let (x, y) = (C + r * a.cos(), C + r * a.sin());
+                    v.nodes.push(Node {
+                        x, y, r: 3.0, on: true,
+                        cur: play.is_some_and(|step| step >= g0 && step < g1),
+                        label: String::new(), lane: u8::MAX,
+                        link_step: g0 as i32, link_lane: tr as u8, link_len: (g1 - g0) as i32,
+                    });
                 }
             }
             if let Some(i) = play {
@@ -982,6 +989,33 @@ pub fn build(params: &GenParams, p: &Pattern, cur: i32) -> View {
 mod tests {
     use super::*;
     use crate::sequence::generate;
+    #[test]
+    fn long_ring_views_keep_hits_in_every_quarter() {
+        // Sampling by step used to drop every hit between samples after 96 steps.
+        for kind in [
+            Mode::EuclideanSwing, Mode::AfricanBell, Mode::PhaseCanon, Mode::Fibonacci,
+            Mode::Genetic, Mode::Sturmian, Mode::Vuza,
+        ] {
+            let g = GenParams {
+                kind, steps: 256, pulses: 64, density: 1.0, probability: 1.0,
+                ..GenParams::default()
+            };
+            let pat = generate(&g);
+            let view = build(&g, &pat, -1);
+            for quarter in 0..4 {
+                let lo = quarter * 64;
+                let hi = lo + 64;
+                assert!(
+                    view.nodes.iter().any(|n| n.link_step >= lo as i32 && (n.link_step as usize) < hi && n.on),
+                    "{kind:?} has no sampled hit in steps {lo}..{hi}"
+                );
+            }
+            assert!(
+                view.nodes.iter().all(|n| n.link_step >= 0 && (n.link_step as usize) + n.link_len as usize <= 256),
+                "{kind:?} linked outside the pattern"
+            );
+        }
+    }
     #[test]
     fn every_hit_cell_has_a_drawing_mark_for_the_xray() {
         // The signal x-ray promises that a matrix step points back at the mark that made it.

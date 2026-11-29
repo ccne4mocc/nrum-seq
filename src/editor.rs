@@ -319,13 +319,17 @@ impl EditHistory {
 struct Cache {
     gen_key: Option<GenParams>,
     pattern: Pattern,
-    view_key: Option<(GenParams, i32, u8, [u32; TRACKS])>,
+    view_key: Option<(GenParams, i32, u8, [u32; TRACKS], [u8; TRACKS])>,
 }
 fn enabled_mask(p: &DrumParams) -> u8 {
     (0..TRACKS).fold(0u8, |m, i| m | (u8::from(p.track_enabled(i)) << i))
 }
 fn velocity_key(p: &DrumParams) -> [u32; TRACKS] {
     std::array::from_fn(|i| p.track_velocity(i).to_bits())
+}
+/// Editing a lane's MIDI note must refresh the label and the matrix row.
+fn note_key(p: &DrumParams) -> [u8; TRACKS] {
+    std::array::from_fn(|i| p.track_note(i))
 }
 fn rgb(c: [u8; 3]) -> slint::Color { slint::Color::from_rgb_u8(c[0], c[1], c[2]) }
 
@@ -747,7 +751,7 @@ fn track_rows(p: &DrumParams, pattern: &Pattern, gen_key: &GenParams, cur: i32) 
                 hit_override: hit_override as i32,
                 edited,
                 ratchet: p.edit_overlay.ratchet(tr, i) as i32,
-                offset: p.edit_overlay.offset(0, i).max(0) as i32,
+                offset: p.edit_overlay.offset(tr, i).max(0) as i32,
                 length: p.edit_overlay.length_at(tr, i).unwrap_or(p.gate.value()),
             }
         }).collect::<Vec<_>>();
@@ -755,6 +759,7 @@ fn track_rows(p: &DrumParams, pattern: &Pattern, gen_key: &GenParams, cur: i32) 
             index: tr as i32,
             name: SharedString::from(LANE_NAMES[tr]),
             enabled,
+            // The matrix label shows this note, so a drumpad can be mapped to the lane it hears.
             note: p.track_note(tr) as i32,
             cells: ModelRc::new(VecModel::from(cells)),
         });
@@ -1347,6 +1352,9 @@ impl Editor for SlintEditor {
             ui.set_mode_names(ModelRc::new(VecModel::from(
                 Mode::variants().iter().map(|name| SharedString::from(*name)).collect::<Vec<_>>(),
             )));
+            ui.set_rail_order(ModelRc::new(VecModel::from(
+                Mode::display_order().iter().map(|mode| mode.to_index() as i32).collect::<Vec<_>>(),
+            )));
             let mut entries: Vec<ModeEntry> = Vec::new();
             for (g, modes) in crate::modes::GROUPS {
                 entries.push(ModeEntry { group: SharedString::from(*g), index: -1, header: true });
@@ -1442,6 +1450,7 @@ impl Editor for SlintEditor {
             ui.set_max_steps(ceiling);
             // Show the Steps value the generator will use, even if the project stored one above the ceiling.
             ui.set_steps(p.steps.value().min(ceiling));
+            ui.set_pattern_steps(p.gen_params().steps as i32);
             ui.set_round_steps(p.round_steps.value());
             ui.set_pulses(p.pulses.value() as f32);
             ui.set_rotate(p.rotate.value() as f32);
@@ -1561,6 +1570,7 @@ impl Editor for SlintEditor {
             ui.set_steps_per_bar((steps_per_beat * 4.0).round() as i32);
             let mask = enabled_mask(p);
             let vel_key = velocity_key(p);
+            let note_key = note_key(p);
             let mut c = update_cache.lock().unwrap_or_else(|poisoned| {
                 log_line("WARNING: update cache mutex was poisoned; recovering its inner state");
                 poisoned.into_inner()
@@ -1585,7 +1595,12 @@ impl Editor for SlintEditor {
             // While a field is editing, keep the host from acting on the same keys too. Without
             // this, Ctrl+V reaches the DAW's own paste shortcut as well as the plug-in.
             h.set_prevent_key_event_propagation(text_focused);
-            let view_key = (gen_key, cur, mask, vel_key);
+            // The matrix must follow the generated pattern, not the raw Steps slider: LFO or a
+            // ceiling change can make the effective length shorter than the stored value.
+            ui.set_pattern_steps(c.pattern.steps as i32);
+            let cur = if cur < 0 { cur } else { cur.min(c.pattern.steps as i32 - 1) };
+            ui.set_current_step(cur);
+            let view_key = (gen_key, cur, mask, vel_key, note_key);
             if c.view_key != Some(view_key) {
                 let v = view::build(&gen_key, &c.pattern, cur);
                 push_view(&ui, &v, &update_links);
@@ -1882,6 +1897,69 @@ mod tests {
     }
 
     #[test]
+    fn matrix_cells_follow_the_generated_pattern_length() {
+        let p = DrumParams::default();
+        for kind in Mode::all() {
+            for steps in [1usize, 16, 64, 96, 128, 256, 1024] {
+                let gen_key = GenParams {
+                    kind, steps, pulses: 5.min(steps), density: 0.65, probability: 1.0,
+                    ..GenParams::default()
+                };
+                let pattern = crate::sequence::generate(&gen_key);
+                let rows = track_rows(&p, &pattern, &gen_key, 0);
+                for row in &rows {
+                    assert_eq!(
+                        row.cells.row_count(),
+                        pattern.steps,
+                        "{kind:?} at {steps} steps has {} matrix cells",
+                        row.cells.row_count()
+                    );
+                    assert_eq!(row.note, p.track_note(row.index as usize) as i32,
+                        "{kind:?} lane {} shows the wrong MIDI note", row.index);
+                }
+                // The playhead must reach the final cell instead of wrapping at a shorter
+                // host-step value while the view still draws the long pattern.
+                let last = pattern.steps - 1;
+                let rows = track_rows(&p, &pattern, &gen_key, last as i32);
+                for row in &rows {
+                    assert!(
+                        row.cells.row_data(last).unwrap().playing,
+                        "{kind:?} at {steps} steps cannot highlight the last cell"
+                    );
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn every_mode_sounds_past_six_bars_at_full_density() {
+        let steps = 256usize;
+        for kind in Mode::all() {
+            let pulses = if kind == Mode::Cellular { 15 } else { steps };
+            let gen_key = GenParams {
+                kind, steps, pulses, density: 1.0, probability: 1.0,
+                ..GenParams::default()
+            };
+            let pattern = crate::sequence::generate(&gen_key);
+            assert!(
+                (96..steps).any(|step| (0..TRACKS).any(|lane| pattern.hit[lane][step])),
+                "{kind:?} is silent after bar 6 at full density"
+            );
+        }
+    }
+
+    #[test]
+    fn matrix_gate_offset_is_read_per_lane() {
+        let p = DrumParams::default();
+        p.edit_overlay.set_offset(3, 5, 64);
+        let gen_key = p.gen_params_at(LfoClock::default());
+        let pattern = crate::sequence::generate(&gen_key);
+        let rows = track_rows(&p, &pattern, &gen_key, 0);
+        assert_eq!(rows[3].cells.row_data(5).unwrap().offset, 64);
+        assert_eq!(rows[0].cells.row_data(5).unwrap().offset, 0);
+    }
+
+    #[test]
     fn modulation_hit_test_prefers_the_newest_overlapping_control() {
         let rects = [
             ModRect { target: 0, x: 0.0, y: 0.0, w: 100.0, h: 20.0, seq: 1 },
@@ -2002,6 +2080,47 @@ mod tests {
         slint::platform::update_timers_and_animations();
         window.draw_if_needed(|renderer| { renderer.render(&mut buffer, WIDTH as usize); });
 
+        // The rail must stay on the window's left edge. Give it a full mode list and look for the
+        // active phosphor tick inside the first 34 columns; a centred rail leaves this region empty.
+        ui.set_mode_names(ModelRc::new(VecModel::from(
+            Mode::variants().iter().map(|n| SharedString::from(*n)).collect::<Vec<_>>(),
+        )));
+        ui.set_rail_order(ModelRc::new(VecModel::from(
+            Mode::display_order().iter().map(|mode| mode.to_index() as i32).collect::<Vec<_>>(),
+        )));
+        ui.set_mode(0);
+        slint::platform::update_timers_and_animations();
+        window.draw_if_needed(|renderer| { renderer.render(&mut buffer, WIDTH as usize); });
+        let rail_px = buffer[(18 * WIDTH + 10) as usize];
+        assert!(
+            rail_px.g > 180 && rail_px.b > 150,
+            "mode rail is not at the left edge: pixel ({}, {}) is {:?}",
+            10, 18, rail_px
+        );
+        // The rail is ordered by display groups: Oscillator is the second tick, not the fifth.
+        ui.set_mode(Mode::Oscillator.to_index() as i32);
+        slint::platform::update_timers_and_animations();
+        window.draw_if_needed(|renderer| { renderer.render(&mut buffer, WIDTH as usize); });
+        let second = buffer[((16 + 18 + 2) * WIDTH + 10) as usize];
+        let host_fifth = buffer[((16 + 4 * 18 + 2) * WIDTH + 10) as usize];
+        assert!(
+            second.g > 180 && second.b > 150,
+            "display-order rail did not light Oscillator's second tick: {:?}",
+            second
+        );
+        assert!(
+            host_fifth.g <= 180 || host_fifth.b <= 150,
+            "display-order rail still lit the host-order fifth tick: {:?}",
+            host_fifth
+        );
+        ui.set_mode(0);
+        // Matrix columns follow the generated pattern, not the raw fractional Steps slider.
+        ui.set_steps(96.5);
+        ui.set_pattern_steps(97);
+        assert_eq!(ui.get_cells(), 97, "matrix ignored the generated pattern length");
+        ui.set_pattern_steps(16);
+        ui.set_steps(16.0);
+
         let press = |text: slint::SharedString| {
             window
                 .try_dispatch_event(slint::platform::WindowEvent::KeyPressed { text })
@@ -2073,7 +2192,7 @@ mod tests {
         // only fires while dragging, so the panel watches has-hover and mouse-x instead.
         window
             .try_dispatch_event(slint::platform::WindowEvent::PointerMoved {
-                position: slint::LogicalPosition::new(204.0, 430.0),
+                position: slint::LogicalPosition::new(170.0, 440.0),
             })
             .unwrap();
         assert_eq!(ui.get_hover_lane(), 0, "hovering the first matrix row did not publish its lane");
@@ -2153,6 +2272,9 @@ mod tests {
         ui.set_mode_names(ModelRc::new(VecModel::from(
             Mode::variants().iter().map(|n| SharedString::from(*n)).collect::<Vec<_>>(),
         )));
+        ui.set_rail_order(ModelRc::new(VecModel::from(
+            Mode::display_order().iter().map(|mode| mode.to_index() as i32).collect::<Vec<_>>(),
+        )));
         ui.set_preset_names(ModelRc::new(VecModel::from(
             PRESETS.iter().map(|preset| SharedString::from(preset.name)).collect::<Vec<_>>(),
         )));
@@ -2167,6 +2289,7 @@ mod tests {
         ui.global::<FocusRing>().set_color(rgb(colors[3]));
         ui.set_theme_index(p.theme.value().to_index() as i32);
         ui.set_steps(steps as f32);
+        ui.set_pattern_steps(steps as i32);
         ui.set_pulses(p.pulses.value() as f32);
         ui.set_density(p.density.value());
         ui.set_probability(p.probability.value());
@@ -2197,6 +2320,113 @@ mod tests {
             for p in &buffer { out.write_all(&[p.r, p.g, p.b]).unwrap(); }
         }
         println!("wrote {} frames to {}", frame_count, dir.display());
+    }
+
+    /// Render one frame per mode plus a long-pattern frame. Ignored: developer contact sheet.
+    #[test]
+    #[ignore = "writes the all-mode contact sheet"]
+    fn write_mode_sheet() {
+        use slint::platform::software_renderer::{MinimalSoftwareWindow, RepaintBufferType};
+        use slint::platform::{Platform, WindowAdapter};
+        use std::io::Write as _;
+        use std::rc::Rc;
+        use std::time::{Duration, Instant};
+
+        struct TestPlatform { window: Rc<MinimalSoftwareWindow>, start: Instant }
+        impl Platform for TestPlatform {
+            fn create_window_adapter(&self) -> Result<Rc<dyn WindowAdapter>, slint::PlatformError> {
+                Ok(self.window.clone())
+            }
+            fn duration_since_start(&self) -> Duration { self.start.elapsed() }
+        }
+
+        let window = MinimalSoftwareWindow::new(RepaintBufferType::NewBuffer);
+        slint::platform::set_platform(Box::new(TestPlatform { window: window.clone(), start: Instant::now() })).unwrap();
+        window.set_size(slint::PhysicalSize::new(WIDTH, HEIGHT));
+        let ui = AppWindow::new().unwrap();
+        let p = DrumParams::default();
+        ui.set_mode_names(ModelRc::new(VecModel::from(
+            Mode::variants().iter().map(|n| SharedString::from(*n)).collect::<Vec<_>>(),
+        )));
+        ui.set_rail_order(ModelRc::new(VecModel::from(
+            Mode::display_order().iter().map(|mode| mode.to_index() as i32).collect::<Vec<_>>(),
+        )));
+        ui.set_wave_names(ModelRc::new(VecModel::from(
+            OscWave::variants().iter().map(|name| SharedString::from(*name)).collect::<Vec<_>>(),
+        )));
+        ui.set_wave_paths(ModelRc::new(VecModel::from(
+            view::wave_icon_paths().into_iter().map(SharedString::from).collect::<Vec<_>>(),
+        )));
+        ui.set_preset_names(ModelRc::new(VecModel::from(
+            PRESETS.iter().map(|preset| SharedString::from(preset.name)).collect::<Vec<_>>(),
+        )));
+        ui.set_version(SharedString::from(env!("CARGO_PKG_VERSION")));
+        let colors = p.theme.value().colors();
+        let palette = ui.global::<Theme>();
+        palette.set_c1(rgb(colors[0])); palette.set_c2(rgb(colors[1])); palette.set_c3(rgb(colors[2]));
+        palette.set_hi(rgb(colors[3])); palette.set_bg1(rgb(colors[4])); palette.set_bg2(rgb(colors[5])); palette.set_bg3(rgb(colors[6]));
+        palette.set_surface(rgb(colors[7])); palette.set_control(rgb(colors[8])); palette.set_control_hover(rgb(colors[9]));
+        palette.set_text(rgb(colors[10])); palette.set_text_muted(rgb(colors[11])); palette.set_border(rgb(colors[12]));
+        palette.set_cell_off(rgb(colors[13])); palette.set_on_accent(rgb(colors[14]));
+        ui.global::<FocusRing>().set_color(rgb(colors[3]));
+        ui.set_theme_index(p.theme.value().to_index() as i32);
+        ui.set_steps_per_beat(4);
+        ui.set_steps_per_bar(16);
+        ui.show().unwrap();
+
+        let dir = std::env::temp_dir().join("nrum-seq-modes");
+        std::fs::create_dir_all(&dir).unwrap();
+        let mut buffer = vec![slint::Rgb8Pixel::new(0, 0, 0); (WIDTH * HEIGHT) as usize];
+        let write_frame = |name: &str, buffer: &[slint::Rgb8Pixel]| {
+            let path = dir.join(name);
+            let mut out = std::io::BufWriter::new(std::fs::File::create(&path).unwrap());
+            write!(out, "P6\n{WIDTH} {HEIGHT}\n255\n").unwrap();
+            for pixel in buffer { out.write_all(&[pixel.r, pixel.g, pixel.b]).unwrap(); }
+        };
+        let links = Mutex::new(Vec::<LinkMark>::new());
+        let steps = 64usize;
+        ui.set_steps(steps as f32);
+        ui.set_pattern_steps(steps as i32);
+        for kind in Mode::all() {
+            let gen_key = GenParams {
+                kind, steps, pulses: 5.min(steps), density: 0.65, probability: 1.0,
+                ..GenParams::default()
+            };
+            let pattern = crate::sequence::generate(&gen_key);
+            ui.set_mode(kind.to_index() as i32);
+            ui.set_current_step(0);
+            ui.set_mode_math(SharedString::from(crate::help::math(&gen_key)));
+            let view = view::build(&gen_key, &pattern, 0);
+            push_view(&ui, &view, &links);
+            ui.set_tracks(ModelRc::new(VecModel::from(track_rows(&p, &pattern, &gen_key, 0))));
+            slint::platform::update_timers_and_animations();
+            window.draw_if_needed(|renderer| { renderer.render(&mut buffer, WIDTH as usize); });
+            write_frame(&format!("mode-{:02}.ppm", kind.to_index()), &buffer);
+        }
+
+        // Long pattern: follow the last step so the custom scrollbar sits at its right edge.
+        let steps = 256usize;
+        let gen_key = GenParams {
+            kind: Mode::Euclidean, steps, pulses: 16, density: 0.8, probability: 1.0,
+            ..GenParams::default()
+        };
+        let pattern = crate::sequence::generate(&gen_key);
+        ui.set_mode(Mode::Euclidean.to_index() as i32);
+        ui.set_steps(steps as f32);
+        ui.set_pattern_steps(steps as i32);
+        ui.set_mode_math(SharedString::from(crate::help::math(&gen_key)));
+        ui.set_current_step(0);
+        push_view(&ui, &view::build(&gen_key, &pattern, 0), &links);
+        ui.set_tracks(ModelRc::new(VecModel::from(track_rows(&p, &pattern, &gen_key, 0))));
+        slint::platform::update_timers_and_animations();
+        window.draw_if_needed(|renderer| { renderer.render(&mut buffer, WIDTH as usize); });
+        ui.set_current_step(steps as i32 - 1);
+        push_view(&ui, &view::build(&gen_key, &pattern, steps as i32 - 1), &links);
+        ui.set_tracks(ModelRc::new(VecModel::from(track_rows(&p, &pattern, &gen_key, steps as i32 - 1))));
+        slint::platform::update_timers_and_animations();
+        window.draw_if_needed(|renderer| { renderer.render(&mut buffer, WIDTH as usize); });
+        write_frame("long-256.ppm", &buffer);
+        println!("wrote mode sheet and long frame to {}", dir.display());
     }
 
     /// Measure matrix model + first-layout cost at increasing step counts. Ignored: this is a
@@ -2234,6 +2464,7 @@ mod tests {
             let build = t0.elapsed();
             ui.set_tracks(ModelRc::new(VecModel::from(rows)));
             ui.set_steps(steps as f32);
+            ui.set_pattern_steps(steps as i32);
             ui.set_steps_per_beat(4);
             ui.set_steps_per_bar(16);
             let t1 = Instant::now();

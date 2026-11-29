@@ -140,9 +140,9 @@ mod tests {
 
     #[test]
     fn an_out_of_range_theme_cannot_panic() {
-        // `Theme::from_index` falls back to Sketchbook (host id `aurora`).
-        assert_eq!(PluginTheme::from_index(9), PluginTheme::Sketchbook);
-        assert_eq!(PluginTheme::from_index(0), PluginTheme::Sketchbook);
+        // `Theme::from_index` falls back to Amber (host id `aurora`).
+        assert_eq!(PluginTheme::from_index(9), PluginTheme::Amber);
+        assert_eq!(PluginTheme::from_index(0), PluginTheme::Amber);
     }
 
     #[test]

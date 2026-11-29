@@ -1,319 +1,288 @@
 ---
 name: nrum seq
-description: Algorithmic MIDI percussion with the mathematics visible on screen
+description: Algorithmic MIDI percussion in a phosphor field
 colors:
-  signal-yellow: "#fde047"
-  ember-orange: "#f97316"
-  alarm-red: "#dc2626"
-  focus-cyan: "#38bdf8"
-  chamber-deep: "#1b1010"
-  chamber-warm: "#201113"
-  chamber-cool: "#180e13"
-  surface: "#221416"
-  control: "#332024"
-  control-hover: "#4a2c2f"
-  text: "#f3e8e0"
-  text-muted: "#b09a94"
-  border: "#4a3134"
-  cell-off: "#2a1a1c"
-  on-accent: "#1a0d0d"
-  lane-1: "#fde047"
-  lane-2: "#f97316"
-  lane-3: "#dc2626"
-  lane-4: "#38bdf8"
-  lane-5: "#f472b6"
-  lane-6: "#f3e8e0"
-  lane-7: "#ffa87a"
-  lane-8: "#e0a020"
+  phosphor-cyan: "#6ff7d4"
+  phosphor-amber: "#ffb44f"
+  phosphor-ice: "#0b6b63"
+  phosphor-magenta: "#ff6bd6"
+  signal-blue: "#5aa8ff"
+  signal-yellow: "#ffc45c"
+  attention-red: "#ff5d45"
+  field-black: "#071012"
+  field-surface: "#081416"
+  field-control: "#0b1719"
+  field-hover: "#13272a"
+  ink: "#d7f4ec"
+  ink-muted: "#7f9a9b"
+  rule: "#173034"
+  cell-off: "#06100f"
+  on-phosphor: "#071012"
+  scrim: "#00000044"
+  scrim-strong: "#00000066"
 typography:
-  display:
+  poster:
     fontFamily: "system-ui, sans-serif"
-    fontSize: "24px"
-    fontWeight: 700
-    letterSpacing: "0.5px"
+    fontSize: "34px"
+    fontWeight: 300
+    letterSpacing: "2.4px"
+  catalog:
+    fontFamily: "system-ui, sans-serif"
+    fontSize: "19px"
+    fontWeight: 300
+    letterSpacing: "3.4px"
   title:
     fontFamily: "system-ui, sans-serif"
     fontSize: "14px"
     fontWeight: 700
   body:
     fontFamily: "system-ui, sans-serif"
+    fontSize: "11px"
+    fontWeight: 400
+  help:
+    fontFamily: "system-ui, sans-serif"
+    fontSize: "14px"
+    fontWeight: 400
+  math:
+    fontFamily: "system-ui, sans-serif"
     fontSize: "12px"
+    fontWeight: 400
+  slider-label:
+    fontFamily: "system-ui, sans-serif"
+    fontSize: "11px"
+    fontWeight: 400
+  slider-value:
+    fontFamily: "system-ui, sans-serif"
+    fontSize: "13px"
+    fontWeight: 400
   value:
     fontFamily: "system-ui, sans-serif"
     fontSize: "11px"
+    fontWeight: 400
   caption:
     fontFamily: "system-ui, sans-serif"
     fontSize: "10px"
-  dense:
+    fontWeight: 400
+  label:
     fontFamily: "system-ui, sans-serif"
     fontSize: "9px"
+    fontWeight: 400
+    letterSpacing: "0.08em"
 rounded:
-  tick: "1px"
-  chip: "3px"
-  control: "4px"
-  action: "5px"
+  none: "0px"
+  dot: "4px"
+  knob: "0px"
   handle: "11px"
 spacing:
-  hairline: "3px"
-  tight: "5px"
+  hairline: "1px"
+  tight: "3px"
   row: "6px"
   panel: "8px"
-  section: "10px"
-  gutter: "12px"
+  group: "14px"
+  gutter: "16px"
 components:
-  action-primary:
-    backgroundColor: "{colors.focus-cyan}"
-    textColor: "{colors.on-accent}"
-    rounded: "{rounded.action}"
-    typography: "{typography.value}"
-    width: "112px"
+  action-generate:
+    backgroundColor: "transparent"
+    textColor: "{colors.phosphor-cyan}"
+    rounded: "{rounded.none}"
+    typography: "{typography.label}"
+    width: "180px"
     height: "30px"
   action-secondary:
-    backgroundColor: "{colors.control}"
-    textColor: "{colors.text}"
-    rounded: "{rounded.action}"
-    typography: "{typography.value}"
-    width: "112px"
+    backgroundColor: "transparent"
+    textColor: "{colors.ink-muted}"
+    rounded: "{rounded.none}"
+    typography: "{typography.label}"
+    width: "104px"
     height: "30px"
-  chip-toggle:
-    backgroundColor: "{colors.control}"
-    textColor: "{colors.text}"
-    rounded: "{rounded.chip}"
-    typography: "{typography.caption}"
-    height: "24px"
-  slider-row:
-    backgroundColor: "{colors.control}"
-    textColor: "{colors.text}"
-    rounded: "{rounded.control}"
+  fader-row:
+    backgroundColor: "transparent"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.none}"
     typography: "{typography.value}"
-    height: "25px"
-  card-panel:
-    backgroundColor: "{colors.surface}"
-    textColor: "{colors.text}"
-    rounded: "{rounded.control}"
-  field-input:
-    backgroundColor: "{colors.control}"
-    textColor: "{colors.text}"
-    rounded: "{rounded.control}"
-    typography: "{typography.value}"
-    height: "25px"
+    height: "30px"
+  signal-cell:
+    backgroundColor: "{colors.cell-off}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.none}"
+    typography: "{typography.label}"
+  rail-tick:
+    backgroundColor: "{colors.field-black}"
+    textColor: "{colors.ink-muted}"
+    rounded: "{rounded.none}"
+    typography: "{typography.label}"
+    width: "34px"
+    height: "17px"
+  signal-band:
+    backgroundColor: "{colors.field-surface}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.none}"
 ---
-
 # Design System: nrum seq
-
 ## Overview
+**Creative North Star: "The Phosphor Field"**
+nrum seq is a field instrument, not a dashboard and not a catalogue. The window is a dark
+measurement surface: a narrow tick rail on the left, one live phase field, a rack of measured
+parameter faders, and a signal band along the foot that records what the algorithm produced. The
+phosphor is the only saturated light in the room; the rest is graphite, hairline rules and measured
+type.
 
-**Creative North Star: "The Signal Observatory"**
-
-nrum seq is a monitoring surface for an algorithm that is already running. The rosette, the
-cobweb, the phase circle and the attractor path are the product; the chrome around them is the
-instrument housing that lets you read and steer those drawings without competing with them. The
-surface is dark not to look technical but because a dark chamber is what makes a plotted signal
-legible: every bright mark on screen is data, and every dull mark is structure that must stay
-quiet enough to ignore.
-
-Density is the house style. The editor is a fixed 860x768 logical window holding a drawing, a
-mode description, sixteen parameter rows, an eight-lane matrix and a status strip. Nothing
-reflows; everything is placed. That constraint is why the type scale runs 9-14px and why weight
-and tone carry hierarchy rather than size. Precision is the ambition here, not expression.
+The fixed 860x768 instrument is divided by work, not by cards: a 34px generator tick rail, a 58px
+banner, a 472px phase field beside a 340px parameter rack, the eight-lane signal band, one action
+row and one status strip. The field owns the air. The rack is deliberately dense; it is read down
+the column like an instrument panel, not scanned like a dashboard.
 
 **Key Characteristics:**
-- Dark chamber with one plotted signal and three accent hues doing distinct jobs.
-- Fixed 860x768 coordinate space; no responsive breakpoints, only deliberate placement.
-- Type named by job, not size, and dominated by 10-11px functional text.
-- Flat surfaces; depth from tonal layering, with shadows reserved for overlays.
-- Controls machined to the same spec as the drawings: slots, caps, ticks, 3-4px radii.
+- Graphite field, phosphor cyan, one attention red, one signal amber.
+- A 34px tick rail of generator marks; the active mark is a phosphor block.
+- One large phase field, one two-column fader rack, one eight-lane signal band.
+- 0px corners; circles only for plot nodes.
 
 ## Colors
-
-One warm dark chamber, three signal accents, and a cold focus hue that never decorates.
+One field black, three tonal floors, two working inks, and eight lane inks.
 
 ### Primary
-- **Signal Yellow** (#fde047): the first generator accent. Lane 1, the phyllotaxis rosette's inner
-  band, active parameter fills, the mode header. It marks "this is the primary reading".
-- **Ember Orange** (#f97316): the second accent. Lane 2, secondary data series, the in-progress
-  state of a control or a warning that is not yet an error.
-- **Alarm Red** (#dc2626): the third accent and the only saturated colour allowed to mean "stop".
-  Lane 3, capped/overflow states, destructive intent. Used sparingly, never as decoration.
+- **Phosphor Cyan** (#6ff7d4): the default stock's machine ink. Active marks, the fader fill,
+  the playhead, the primary action's outline and the current tick. It is the only light that
+  leads the eye.
+- **Phosphor Amber** (#ffb44f): the second stock and the secondary data series. Oscillators,
+  linked parameters and non-critical state.
+- **Phosphor Magenta** (#ff6bd6): the third stock; used for a second data series and alternate
+  lanes, never as a warning.
+- **Attention Red** (#ff5d45): stop, clipping, a capped loop, destructive actions. It never
+  decorates.
 
 ### Neutral
-- **Chamber Deep** (#1b1010): the window behind everything. Never a panel fill.
-- **Chamber Warm / Cool** (#201113, #180e13): alternate chamber tones that separate the drawing
-  field from the control field without a border.
-- **Surface** (#221416): cards, menus, drawers. One step above the chamber.
-- **Control** (#332024): the resting fill of every interactive row and chip.
-- **Control Hover** (#4a2c2f): the only hover fill. There is no second hover tone.
-- **Border** (#4a3134): 1px separators and card edges. Deliberately low-contrast; it describes
-  structure, not emphasis.
-- **Text** (#f3e8e0) and **Text Muted** (#b09a94): the two text tones. Muted carries labels,
-  headings and support copy; full text carries values and anything the user must act on.
-- **Cell Off** (#2a1a1c): the resting matrix cell. It must be darker than Control so that hits
-  read as bodies, not as fills.
-- **On Accent** (#1a0d0d): the only text colour permitted on a saturated fill.
-- **Focus Cyan** (#38bdf8): reserved for the focus ring, the playhead and the primary action. It is
-  a state colour, not a brand colour.
+- **Field Black** (#071012): the window ground. Never a panel fill.
+- **Field Surface / Field Control / Field Hover** (#081416, #0b1719, #13272a): the three floors of
+  the instrument. Surface is the signal band; control is a resting control; hover is the only
+  hover fill.
+- **Ink** (#d7f4ec) and **Ink Muted** (#7f9a9b): values and labels. Muted carries labels,
+  annotations and the rack's secondary text.
+- **Rule** (#173034): every hairline. It describes structure, never emphasis.
+- **Cell Off** (#06100f): the resting signal cell. It must stay darker than control so hits read
+  as marks.
+- **On Phosphor** (#071012): the only text colour permitted on a phosphor fill.
 
-### Lane Palette
-Eight distinguishable hues, assigned per track index and never by user choice: yellow, orange,
-red, cyan, pink, bone, apricot, ochre. They exist so an eight-lane drawing can be read without a
-legend.
+### Lane Inks
+Eight phosphor hues, assigned by lane index and never by user choice: cyan, amber, blue, magenta,
+yellow, red, ice and violet. They exist so the field, the fader rack and the signal band can be read
+without a legend. The Ice stock uses darker lane inks against its light field.
+
+### Stocks
+Four phosphor stocks share one grammar: **Cyan** (default), **Amber**, **Ice** and **Magenta**.
+The host ids and their order are stable state; a stored project keeps its slot.
 
 ### Named Rules
-**The One Reading Rule.** At rest, a screen carries one drawing in the accent hues and one primary
-action in focus cyan. Everything else is neutral. Two saturated focal points means the hierarchy
-is wrong.
-
-**The Signal Not Decor Rule.** Saturated colour is data. If a saturated element does not encode a
-value, a lane, or a state the user can act on, it is a bug.
-
-**The Solid State Rule.** A state fill is the accent at full opacity. A tint behind a label drops
-it below 4.5:1 in at least one theme; the tint is the defect, not the hue.
+**The One Light Rule.** At rest, the field carries one phosphor reading and one action outline.
+Everything else is graphite or muted. Two saturated focal points means the hierarchy is wrong.
+**The Signal Not Decor Rule.** A lane ink is data. If a saturated element does not encode a lane,
+a value or a state the user can act on, it is a bug.
+**The Solid State Rule.** A state fill is the phosphor at full opacity with on-phosphor text.
+A faint tint behind a label is the defect.
 
 ## Typography
-
 **Display Font:** system UI sans (no font asset ships; the family deliberately falls back)
 **Body Font:** system UI sans
-**Label Font:** the same face, differentiated by weight, case and 0.5px tracking
-
-**Character:** A single system face at eight sizes, differentiated by weight and tone rather than
-family. Headings are uppercase, bold and tracked; values are sentence case and full-tone; support
-copy is muted. The wordmark is the same face at 24px/700 with 0.5px tracking — weight and spacing
-carry it where a display face would normally sit.
+**Label Font:** the same face, differentiated by case, weight and tracking.
+**Character:** A measurement face. The generator name is the only large type; everything else is
+small, tracked and quiet. There is no display face and no italic decoration beyond the live
+formula.
 
 ### Hierarchy
-- **Display** (700, 24px, 0.5px tracking): the wordmark only.
-- **Title** (700, 14px): panel headings and the active generator name.
-- **Body** (400, 12px): generator descriptions, empty states, settings explanations.
-- **Value** (400, 11px): parameter values, option labels, matrix rows, primary action labels.
-- **Caption** (400-700, 10px, uppercase when a heading): chips, controls, status text, column
-  headers. The dominant functional size.
-- **Dense** (400, 9px): metadata forced into tighter geometry — axis labels and dense settings copy.
+- **Poster** (300, 34px, 2.4px tracking): the active generator name only.
+- **Catalog** (300, 19px, 3.4px tracking): reserved for a quieter second reading; not used at rest.
+- **Title** (700, 14px): panel headings and the settings sheet.
+- **Help** (400, 14px): the generator description, inset 6px from the top.
+- **Math** (400, 12px, italic): the live formula, up to two lines.
+- **Slider label** (400, 11px): the parameter name above each fader.
+- **Slider value** (400, 13px): the parameter readout at the fader's right edge.
+- **Body** (400, 11px): support copy in settings and empty states.
+- **Value** (400, 11px): lane names and compact readouts.
+- **Caption** (400, 10px): controls, chips and column headers.
+- **Label** (400, 9px, 0.08em): engraved control labels and readout captions.
 
 ### Named Rules
-**The Two-Tone Rule.** A label and its value share a row and differ in tone, not in size. If a
-value needs a larger type size to be found, the row is too wide.
-
-**The 9px Floor Rule.** 9px exists for labels inside geometry that cannot grow (axis ticks, step
-badges). A control label at 9px is a layout failure, not a type choice.
+**The One Name Rule.** Only the generator name is allowed to be large. A second heading at catalog
+size is a hierarchy failure. Use case and tone, not size, for everything else.
 
 ## Layout
+A fixed 860x768 canvas. A 34px tick rail runs the full height on the left; the content starts at
+50px. The banner holds the wordmark, the generator name and the one action row; a second line
+carries the channel, the host sync and the clock. Below it, the 318px phase field takes 40% of the
+content width, an 8px gutter separates it from the 470px fader rack. The eight-lane signal band
+fills the width under both: 268px of rows, an 8px always-reserved scrollbar, one rule, a 34px
+parameter ledger and a 20px status strip.
 
-A fixed 860x768 canvas. The top band holds the wordmark and transport on the left, the generator
-panel on the right; a 300px drawing panel sits beside a parameter column; the matrix fills the
-middle; the status strip closes the bottom. There are no breakpoints and no reflow: the host
-supplies the window at exactly this size and the editor does not adapt below it.
-
-Spacing follows a 3/5/6/8/10/12 rhythm. Three is the default gap inside a control, five to six
-between controls in a row, eight to ten between panel groups, twelve at panel padding. Panels are
-insets, never floating cards; the matrix is a card because it scrolls.
-
-The generator panel is the only place that spends vertical space on prose: a mode header, one
-description paragraph, and a one-line live formula. Everything else earns its height with data.
+There are no breakpoints and no reflow. Spacing follows a 3/5/6/8/14/16 rhythm. The field is the
+only region that gets air; the rack is dense by design.
 
 ## Elevation & Depth
-
-Depth is tonal, not shadowed. The stack is chamber → surface → control → control-hover, and that
-is the entire depth vocabulary at rest. Shadows appear only on overlays that float above the
-window, and they are always the same colour at two blur sizes.
+Depth is tonal, not shadowed. The stack is field black → field surface → control → hover. Shadows
+appear only on overlays that float above the window, always the same black at two blur sizes.
 
 ### Shadow Vocabulary
 - **Popover** (`drop-shadow-blur: 12px; drop-shadow-color: #00000055; drop-shadow-offset-y: 3px`):
-  anchored menus, waveform pickers, the edit grid.
+  anchored menus, the waveform picker, the edit grid.
 - **Drawer** (`drop-shadow-blur: 16px; drop-shadow-color: #00000055; drop-shadow-offset-y: 4px`):
-  the settings panel and any edge-anchored surface.
+  the settings drawer.
 - **Scrim** (`#00000044` popover, `#00000066` drawer): the dimming layer under a modal surface.
-  A popover that does not block the panel uses the lighter scrim or none.
 
 ### Named Rules
-**The Flat-At-Rest Rule.** No surface inside the panel carries a shadow. If a control appears to
+**The Flat-At-Rest Rule.** Nothing inside the window carries a shadow. If a control appears to
 float, it has been over-styled.
-
-**The One Bloom Rule.** Motion has exactly one moment. Generate answers with a single accent bloom
-across the panel: 70ms to arrive, 450ms to leave. Nothing else in the chrome eases; state changes
-land on contact, because an instrument confirms by touch.
-
-**The Held Link Rule.** The drawing and the matrix are one object. Hold a step in the matrix and
-the marks that produced it keep their ink and a focus ring while the rest step back; hold a mark
-and the cell it came from takes the ring. The link is a state, not an animation, and it appears
-only when the held step has a mark to point at. It never competes with the bloom: one is a
-generated event, the other is a reading.
+**The One Flash Rule.** Generate answers with one phosphor bloom across the panel: 70ms in, 450ms
+out. Nothing else in the chrome animates; state changes land on contact.
 
 ## Shapes
-
-Corners are cut to the size of the thing they wrap: 1px for ticks and hairline marks, 3px for
-chips and matrix cells, 4px for parameter rows, inputs and cards, 5px for the two primary actions,
-11px for the round LFO drag handle. Nothing is fully rounded except a circular drag point.
-
-Borders are 1px everywhere and always low-contrast. A control is identified by its fill, never by
-an outline; the border only closes the edge against the chamber. Clipping is used on parameter
-rows so the fill bar cannot escape the row's radius.
-
-The recurring silhouette is the horizontal slot: a wide, short rectangle with a fill that grows
-from the left. It appears as a parameter row, a matrix row, a history bar and a chip. That
-repetition is the family's shape signature.
+Every corner is square. Faders, handles, keys, cells and chips are 0px radius; the only circles
+are plot nodes. Borders are 1px and low-contrast. The recurring silhouette is the thick measured
+fader and the numbered signal cell.
 
 ## Components
-
 ### Buttons
-- **Shape:** 5px radius, 30px high, 112px wide for the two actions.
-- **Primary:** focus cyan fill, on-accent text, 11px/700. There is exactly one on screen:
-  GENERATE.
-- **Secondary:** control fill, full text, 11px/400 at the same size. RANDOMIZE sits beside the
-  primary and is deliberately quieter.
-- **Hover / Focus:** hover swaps to control-hover and, for the primary, draws a 2px accent border.
-  Focus is a 1px ring in focus cyan, inset by 3px.
+- **Shape:** square, 30px high. GENERATE is 180px with a 1px phosphor outline and a filled arrow
+  key; RANDOMIZE is 104px with a muted outline; SETTINGS is a 30px square with a drawn mark. The
+  banner's generator name is the one 34px poster mark.
+- **Hover / Focus:** hover swaps to the control-hover fill; focus draws a 1px attention-red inset
+  ring (the shared focus ring is blue; the red inset is the local contrast pair).
 
 ### Chips
-- **Style:** 24px high, 3px radius, control fill, caption text. Toggle chips fill with the state
-  colour at 35-80% alpha and switch text to on-accent.
-- **State:** off is neutral fill with full text; on is a solid accent fill at full opacity with
-  on-accent text. A chip never uses a border to show state.
+- 22–24px high, square, 1px rule border, transparent fill, 9px tracked label.
+- On is a solid phosphor fill with on-phosphor text. Off is transparent with muted text.
 
-### Cards / Containers
-- **Corner Style:** 4px.
-- **Background:** surface, one step above the chamber.
-- **Border:** 1px border at low contrast.
-- **Internal Padding:** 5-10px, never more than 10 inside the panel.
-- **Shadow Strategy:** none at rest; see Elevation.
+### Fader Row (signature)
+A 27px measured entry: an engraved 11px label at the left and a 13px value at the right on one
+line, a 4px rail at 19px across the range, a 4px phosphor fill from zero to the value, and one
+10×10px square handle at the value. It is operated by press, drag, wheel or typed value. The rack
+is 470×320 and does not scroll.
 
-### Inputs / Fields
-- **Style:** control fill, 1px border, 4px radius, 25px high, value text right-aligned.
-- **Focus:** the row itself receives a 1px focus-cyan ring; the text entry replaces the row
-  interior rather than sitting beside it.
-- **Error / Disabled:** muted text at 55% alpha; no dedicated error style.
+### Tick Rail
+A 34px column of 40 generator marks. Inactive marks are 12×2px muted rules; the active mark is a
+20×5px phosphor block. Clicking a mark selects that generator; hovering names it; the wheel steps
+the display order over the whole rail.
 
-### Parameter Row (signature)
-The family's defining control: a 25px slot with a left-anchored fill, the label at the left inset
-and the value at the right, both on top of the fill. It is operated by press, drag and wheel, and
-its value can be typed by double-click or Enter. The current generation renders the fill at 30%
-opacity with a three-stop gradient; that is the component's known weak point and the first target
-of the redesign.
+### Signal Cell
+A 30px row cell whose height encodes velocity, width encodes gate, fill opacity encodes probability
+and internal segments encode ratchet. The lane ink is the mark; the alternating bar shading keeps
+long patterns readable when zoomed out. The lane label carries the name and a right-aligned MIDI
+note number. Sixteen steps fit the 688px lane area at 43px; longer patterns scroll.
 
-### Matrix Cell
-A 3px-radius cell whose height encodes velocity, width encodes gate, opacity encodes probability
-and internal segments encode ratchet. It is the one component where the drawing and the control are
-the same object.
+### Settings
+The drawer is a right-anchored 300px field-surface sheet with tracked 9px caps. It holds the theme,
+presets, limits, interface, export and credits. The theme selector uses the same two-state chip
+grammar, not a card.
 
 ## Do's and Don'ts
-
 ### Do:
-- **Do** keep saturated colour for data and state only; the neutral stack carries the structure.
-- **Do** place controls at their final position in the fixed 860x768 space rather than adding
-  breakpoints or scroll regions to the main panel.
-- **Do** use 3-4px radii and 1px low-contrast borders; the surface should read as a panel, not a
-  set of cards.
-- **Do** reserve 12px shadows for popovers and 16px for drawers, with the single shadow colour.
-- **Do** let one drawing and one action own the accent hues at rest.
-
+- **Do** keep the field black and the rules one pixel.
+- **Do** use phosphor for data and state only; keep the chrome graphite.
+- **Do** give every lane its own phosphor ink and repeat it in the field and the signal band.
+- **Do** let the generator name be the only large type.
+- **Do** keep the fixed 860x768 placement; the window is the instrument.
 ### Don't:
-- **Don't** use gradients as fills, glows, or glass. The one gradient is the accent ramp
-  (Signal Yellow → Ember Orange → Alarm Red) that marks a selected row, parameter or mode; it
-  never appears as decoration.
-- **Don't** build a dark web dashboard: no purple, no translucent cards, no pill-shaped
-  everything, no emoji as iconography.
-- **Don't** imitate a generic DAW: no brushed metal, no knobs, no tabbed preferences, no stock
-  widget styling.
-- **Don't** build a sci-fi HUD: no scanlines, no neon wireframes, no hexagonal grids, no telemetry
-  animation for its own sake.
-- **Don't** raise functional labels above 11px to create hierarchy; use weight and tone instead,
-  and if that fails the layout is wrong.
+- **Don't** use neon glow, gradients, glass, brushed metal or fake screws.
+- **Don't** round a corner; 0px is the only radius, except plot nodes.
+- **Don't** add cards, tabs or a dashboard; the instrument is one field.
+- **Don't** use emoji or dingbat glyphs as icons; draw the mark.
+- **Don't** let a decorative colour become a second focal point.

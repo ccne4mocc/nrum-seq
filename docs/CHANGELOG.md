@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.0.4 — The Phosphor Field
 
 - Text fields now support the system clipboard: Ctrl+C/Ctrl+V/Ctrl+X/select-all work in the
   parameter editors and the MIDI export folder, and clicking the editor claims keyboard focus in
@@ -9,6 +9,31 @@
   Linux, PowerShell's folder dialog on Windows). The field still accepts typed and pasted paths.
 - Windows accepts `C:/Users/...` and `C:\Users\...` in the export folder, stores the native
   separator, and opens the written folder instead of Explorer's Documents fallback.
+- The editor is redrawn as a field instrument: a 34px generator tick rail on the left, a phosphor
+  banner, one large phase field, a one-column scrollable fader rack, and an eight-lane signal band.
+- Parameters are thick measured faders with one square phosphor handle; the old gradient fills are
+  gone.
+- The four themes are four phosphor stocks — Cyan (default), Amber, Ice and Magenta — over one
+  grammar. Host ids and their order are unchanged, so stored projects keep their palette slot.
+- The mode list is a 40-mark tick rail as well as the grouped dropdown; the rail follows the same
+  display order as the dropdown, and clicking a mark selects that generator.
+- The step matrix follows the generated pattern length rather than the raw Steps slider. Long
+  patterns keep a visible horizontal scrollbar, the status strip reports steps/bars/ceiling, and
+  the playhead can reach the final cell.
+- The matrix reads gate offset per lane instead of reusing lane 0, and long ring views sample hits
+  across the whole pattern instead of thinning by step.
+- The description, formula and fader labels/values are 2px larger, with a taller rack and ledger.
+- Parameter faders are thicker: a 4px rail, 4px phosphor fill and a 10px square handle.
+- The phase field takes 40% of the content width and the description/fader rack 60%, reducing the
+  empty space beside the drawing.
+- Wheel direction is inverted for mode switching, and the tick rail steps modes on wheel as well.
+- Numeric parameter edits commit and close when focus moves elsewhere; the lane labels show their
+  right-aligned MIDI note number, so each drum pad can be mapped to the lane it hears.
+- The mode description is inset 6px from the top; description and formula type are 14px and 12px,
+  and a long formula wraps to a second line instead of truncating after one.
+- Square corners everywhere; circles only for plot nodes.
+- The generator name is the only large type; chrome labels stay engraved 9px caps.
+- No host parameter, generator or scheduler change.
 
 ## 1.0.3 — UI polish
 

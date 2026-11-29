@@ -3,23 +3,24 @@ import { FocusRing, HoverTip, ModDrag, ModHover, ModRegistry, ModView, ModTarget
 export { FocusRing, HoverTip, ModDrag, ModHover, ModRegistry, ModView, ModTargetView, ModRow, ModeRow, Opt } from "shared.slint";
 // nrum seq: algorithm-first MIDI drum sequencer. Rust pushes deterministic pattern and view data.
 export global Theme {
-    in-out property <color> c1: #fde047;
-    in-out property <color> c2: #f97316;
-    in-out property <color> c3: #dc2626;
-    in-out property <color> hi: #38bdf8;
-    in-out property <color> bg1: #1b1010;
-    in-out property <color> bg2: #201113;
-    in-out property <color> bg3: #180e13;
-    in-out property <color> surface: #221416;
-    in-out property <color> control: #332024;
-    in-out property <color> control-hover: #4a2c2f;
-    in-out property <color> text: #f3e8e0;
-    in-out property <color> text-muted: #b09a94;
-    in-out property <color> border: #4a3134;
-    in-out property <color> cell-off: #2a1a1c;
-    in-out property <color> on-accent: #1a0d0d;
-    // Eight distinguishable lane colours used by the phyllotaxis rosettes.
-    in-out property <[color]> lanes: [#fde047, #f97316, #dc2626, #38bdf8, #f472b6, #f3e8e0, #ffa87a, #e0a020];
+    // Phase Field phosphor defaults; the host pushes the chosen stock on the first update tick.
+    in-out property <color> c1: #6ff7d4;
+    in-out property <color> c2: #5aa8ff;
+    in-out property <color> c3: #ffb44f;
+    in-out property <color> hi: #ff5d45;
+    in-out property <color> bg1: #071012;
+    in-out property <color> bg2: #081416;
+    in-out property <color> bg3: #0a1a1c;
+    in-out property <color> surface: #081416;
+    in-out property <color> control: #0b1719;
+    in-out property <color> control-hover: #13272a;
+    in-out property <color> text: #d7f4ec;
+    in-out property <color> text-muted: #7f9a9b;
+    in-out property <color> border: #173034;
+    in-out property <color> cell-off: #06100f;
+    in-out property <color> on-accent: #071012;
+    // Eight phosphor lanes: the lane inks are the only other saturated colour on the field.
+    in-out property <[color]> lanes: [#6ff7d4, #ffb44f, #5aa8ff, #ff6bd6, #ffc45c, #ff5d45, #a7f3e8, #b48ef0];
 }
 
 // Typographic roles. Sizes name a job, not a number, so the same role stays identical on every
@@ -27,17 +28,35 @@ export global Theme {
 // carry the rest of the distinction; the crowded chrome cannot spend more room on type.
 // No family is named: the plugin ships no font, and a platform face (Consolas) exists only on
 // Windows and silently falls back to the UI sans everywhere else.
+// Any open parameter editor. The host must not claim typing keys while one has focus.
+export global ParamEdit {
+    in-out property <bool> open: false;
+}
+
 export global Type {
     // Wordmark only.
-    out property <length> display: 24px;
+    out property <length> display: 12px;
+    // The active generator name on the field banner.
+    out property <length> catalog: 19px;
+    out property <length> poster: 34px;
+    // Secondary banner labels.
+    out property <length> mode: 13px;
     // Panel headings and the active generator name.
     out property <length> title: 14px;
     // Runs of prose: generator description, empty states, settings explanations.
-    out property <length> body: 12px;
+    out property <length> body: 11px;
+    // Generator description and the math line beside it.
+    out property <length> help: 14px;
+    out property <length> math: 12px;
+    // Parameter fader: the label sits above a larger value.
+    out property <length> slider-label: 11px;
+    out property <length> slider-value: 13px;
     // Values, option labels, matrix rows, compact support copy and the primary actions.
     out property <length> value: 11px;
     // Controls, chips, status text and column headers.
     out property <length> caption: 10px;
+    // Engraved control labels, section labels and readout captions.
+    out property <length> label: 9px;
     // Metadata that has to fit a tighter box than a caption: axis labels and dense settings copy.
     out property <length> dense: 9px;
     // Glyph sizes are optical, not text roles: a symbol needs its own cap height beside words.
@@ -59,10 +78,10 @@ component Selector inherits Rectangle {
     HorizontalLayout {
         spacing: 4px;
         for i in root.options.length: Rectangle {
-            border-radius: 1px;
+            border-radius: 0px;
             background: ta.has-hover ? Theme.control-hover : Theme.control;
             if i == root.current: Rectangle {
-                border-radius: 4px;
+                border-radius: 0px;
                 background: @linear-gradient(90deg, Theme.c1 0%, Theme.c2 52%, Theme.c3 100%);
             }
             Text {
@@ -95,7 +114,7 @@ component ScopeChip inherits Rectangle {
     in property <string> label;
     in property <bool> active;
     callback toggled();
-    height: 24px; border-radius: 4px;
+    height: 24px; border-radius: 0px;
     background: root.active ? Theme.c1 : (ta.has-hover ? Theme.control-hover : Theme.control);
     Text { text: root.label; color: root.active ? Theme.on-accent : Theme.text; font-size: Type.caption; horizontal-alignment: center; vertical-alignment: center; overflow: elide; }
     ta := TipTouch { hint: "Toggle this RANDOMIZE group"; clicked => { root.toggled(); } }
@@ -106,9 +125,11 @@ component OptSlider inherits Rectangle {
     in property <int> mod-target: -1;
     in property <string> hint: "Drag or scroll to adjust";
     callback changed(float);
-    height: 25px;
-    border-radius: 4px; background: Theme.control; clip: true;
+    height: 27px;
+    horizontal-stretch: 1;
+    background: transparent;
     property <bool> edit-open: false;
+    changed edit-open => { ParamEdit.open = root.edit-open; }
     property <string> draft: "";
     out property <bool> editing: root.edit-open;
     property <bool> mod-registered: false;
@@ -128,35 +149,36 @@ component OptSlider inherits Rectangle {
             ModRegistry.register(root.mod-target, root.visible, root.absolute-position.x, root.absolute-position.y, root.width, root.height);
         }
     }
+    // Phase Field fader: a measured line with one phosphor knob.
+    property <float> value01: Math.clamp((root.opt.value - root.opt.min) / Math.max(root.opt.max - root.opt.min, 0.0001), 0, 1);
+    Rectangle { x: 0px; y: 19px; width: parent.width; height: 4px; background: Theme.border; }
+    Rectangle { x: 0px; y: 19px; width: parent.width * root.value01; height: 4px; background: Theme.c1; }
     Rectangle {
-        x: 0px; y: 0px; height: parent.height;
-        width: parent.width * Math.clamp((root.opt.value - root.opt.min) / (root.opt.max - root.opt.min), 0, 1);
-        background: @linear-gradient(90deg, Theme.c1 0%, Theme.c2 52%, Theme.c3 100%);
-        opacity: 0.3;
+        x: Math.max(0px, Math.min(parent.width - 10px, parent.width * root.value01 - 5px));
+        y: 16px; width: 10px; height: 10px;
+        background: Theme.c1; border-width: 2px; border-color: Theme.bg1;
     }
     if root.modview.linked: Rectangle {
         x: parent.width * root.mod-band-low;
-        y: parent.height - 5px;
+        y: 18px;
         width: parent.width * Math.max(0, root.mod-band-high - root.mod-band-low);
         height: 4px;
         background: Theme.c3;
-        opacity: 0.20;
+        opacity: 0.25;
     }
     if root.modview.linked: Rectangle {
         x: parent.width * Math.min(root.mod-base01, root.mod-value01);
-        y: parent.height - 4px;
+        y: 19px;
         width: parent.width * Math.abs(root.mod-value01 - root.mod-base01);
-        height: 3px;
+        height: 2px;
         background: Theme.c3;
         opacity: 0.95;
     }
     if root.modview.linked: Rectangle {
         x: Math.max(0px, Math.min(parent.width - 2px, parent.width * root.mod-value01 - 1px));
-        y: parent.height - 5px; width: 2px; height: 5px;
+        y: 16px; width: 2px; height: 10px;
         background: Theme.hi;
     }
-    Text { x: 8px; width: parent.width - 16px; height: parent.height; text: root.opt.label; color: Theme.text; font-size: Type.value; vertical-alignment: center; }
-    Text { x: 8px; width: parent.width - 16px; height: parent.height; text: root.opt.text; color: Theme.text; font-size: Type.value; horizontal-alignment: right; vertical-alignment: center; }
     ta := TouchArea {
         pointer-event(e) => {
             if (root.hint != "") {
@@ -167,6 +189,7 @@ component OptSlider inherits Rectangle {
                 HoverTip.owner-y = root.absolute-position.y;
             }
             if (e.button == PointerEventButton.left && e.kind == PointerEventKind.down) {
+                key-scope.focus();
                 root.changed(root.opt.min + Math.clamp(ta.mouse-x / ta.width, 0, 1) * (root.opt.max - root.opt.min));
             }
         }
@@ -199,19 +222,29 @@ component OptSlider inherits Rectangle {
             HoverTip.text = "";
         }
     }
+    function commit-edit() {
+        if (root.draft.is-float()) {
+            root.changed(Math.clamp(root.draft.to-float() * root.opt.scale, root.opt.min, root.opt.max));
+        }
+    }
     if root.edit-open: Rectangle {
         x: 1px; y: 1px; width: parent.width - 2px; height: parent.height - 2px;
-        border-radius: 3px; background: Theme.surface; border-width: 1px; border-color: Theme.c2;
+        background: Theme.surface; border-width: 1px; border-color: Theme.c2;
         entry := TextInput {
             x: 4px; width: parent.width - 8px; height: parent.height;
-            text: root.draft; color: Theme.text; font-size: Type.value;
+            text: root.draft; color: Theme.text; font-size: Type.slider-value;
             horizontal-alignment: right; vertical-alignment: center;
+            init => { self.focus(); }
             edited => { root.draft = self.text; }
             accepted => {
-                if (root.draft.is-float()) {
-                    root.changed(Math.clamp(root.draft.to-float() * root.opt.scale, root.opt.min, root.opt.max));
-                }
+                root.commit-edit();
                 root.edit-open = false;
+            }
+            changed has-focus => {
+                if (!entry.has-focus && root.edit-open) {
+                    root.commit-edit();
+                    root.edit-open = false;
+                }
             }
             key-pressed(event) => {
                 if (event.text == Key.Escape) { root.edit-open = false; return accept; }
@@ -221,7 +254,7 @@ component OptSlider inherits Rectangle {
     }
     if root.mod-hover: Rectangle {
         x: 0px; y: 0px; width: parent.width; height: parent.height;
-        border-radius: 4px; border-width: 2px; border-color: Theme.c2;
+        border-width: 2px; border-color: Theme.c2;
         background: transparent;
     }
     Timer {
@@ -278,7 +311,7 @@ component OptSlider inherits Rectangle {
         Rectangle {
             visible: key-scope.has-focus;
             width: parent.width; height: parent.height;
-            border-width: 1px; border-color: Theme.hi; border-radius: 3px;
+            border-width: 1px; border-color: Theme.hi;
             background: transparent;
         }
         changed has-focus => {
@@ -291,6 +324,8 @@ component OptSlider inherits Rectangle {
             }
         }
     }
+    Text { x: 0px; y: 2px; width: parent.width - 62px; height: 14px; text: root.opt.label; color: Theme.text-muted; font-size: Type.slider-label; letter-spacing: 0.8px; vertical-alignment: center; }
+    Text { x: parent.width - 60px; y: 2px; width: 60px; height: 14px; text: root.opt.text; color: Theme.text; font-size: Type.slider-value; horizontal-alignment: right; vertical-alignment: center; }
 }
 // Slint's SpinBox is <int>-only, so this carries fractional values such as 16.5 steps. Numbers are
 // edited through a draft: Enter, blur or the +/- buttons commit, so typing "512" is not clamped
@@ -324,7 +359,7 @@ component NumBox inherits Rectangle {
     }
 
     height: 26px;
-    border-radius: 4px;
+    border-radius: 0px;
     background: Theme.control; border-width: 1px; border-color: Theme.border;
     horizontal-stretch: 1;
     // True while the numeric editor is open, so Rust can keep host shortcuts out of typing.
@@ -390,13 +425,13 @@ component NumBox inherits Rectangle {
     }
     down := Rectangle {
         x: parent.width - 48px; y: 1px; width: 24px; height: parent.height - 2px;
-        border-radius: 3px; background: down-touch.has-hover ? Theme.control-hover : Theme.control;
+        border-radius: 0px; background: down-touch.has-hover ? Theme.control-hover : Theme.control;
         Text { text: "-"; color: Theme.text; font-size: Type.glyph-small; horizontal-alignment: center; vertical-alignment: center; }
         down-touch := TipTouch { hint: "Decrease this value"; clicked => { root.nudge(-1); } }
     }
     up := Rectangle {
         x: parent.width - 24px; y: 1px; width: 24px; height: parent.height - 2px;
-        border-radius: 3px; background: up-touch.has-hover ? Theme.control-hover : Theme.control;
+        border-radius: 0px; background: up-touch.has-hover ? Theme.control-hover : Theme.control;
         Text { text: "+"; color: Theme.text; font-size: Type.glyph-small; horizontal-alignment: center; vertical-alignment: center; }
         up-touch := TipTouch { hint: "Increase this value"; clicked => { root.nudge(1); } }
     }
@@ -435,7 +470,7 @@ component NumBox inherits Rectangle {
     editor := Rectangle {
         visible: root.edit-open;
         x: 1px; y: 1px; width: parent.width - 49px; height: parent.height - 2px;
-        border-radius: 3px; background: Theme.surface; border-width: 1px; border-color: Theme.c2;
+        background: Theme.surface; border-width: 1px; border-color: Theme.c2;
         entry := TextInput {
             x: 5px; y: 0px; width: parent.width - 10px; height: parent.height;
             text: root.draft;
@@ -471,7 +506,7 @@ component NumBox inherits Rectangle {
     }
     if root.mod-hover: Rectangle {
         x: 0px; y: 0px; width: parent.width; height: parent.height;
-        border-radius: 4px; border-width: 2px; border-color: Theme.c2;
+        border-width: 2px; border-color: Theme.c2;
         background: transparent;
     }
     // Timer-driven registration avoids a Slint 1.16 property-recursion panic.
@@ -522,7 +557,7 @@ component NumBox inherits Rectangle {
         Rectangle {
             visible: num-scope.has-focus;
             width: parent.width; height: parent.height;
-            border-width: 1px; border-color: Theme.hi; border-radius: 3px;
+            border-width: 1px; border-color: Theme.hi;
             background: transparent;
         }
         changed has-focus => {
@@ -548,7 +583,7 @@ component WavePicker inherits Rectangle {
     in property <bool> running: false;
     callback selected(int);
     callback opened(length, length);
-    height: 28px; border-radius: 4px;
+    height: 28px; border-radius: 0px;
     background: ta.has-hover ? Theme.control-hover : Theme.control;
     border-width: 1px; border-color: Theme.border;
     Text { x: 8px; width: Math.max(parent.width - 96px, 0px); height: parent.height; text: root.current < root.names.length ? root.names[root.current] : ""; color: Theme.text; font-size: Type.caption; vertical-alignment: center; overflow: elide; }
@@ -562,7 +597,7 @@ component WavePicker inherits Rectangle {
     if root.show-dot: Rectangle {
         x: Math.max(parent.width - 76px, 6px) + (2.0 + root.anim-phase * 96.0) / 100.0 * Math.min(50px, parent.width - 28px) - 2px;
         y: 4px + (root.dot-y / 40.0) * (parent.height - 8px) - 2px;
-        width: 4px; height: 4px; border-radius: 2px;
+        width: 4px; height: 4px; border-radius: 0px;
         background: Theme.hi;
         opacity: root.running ? 0.9 : 0.25;
     }
@@ -593,19 +628,23 @@ component ModePanel inherits Rectangle {
     in property <int> xray-step: -1;
     in property <bool> xray-active: false;
     callback probe-at(length, length);
-    // view.rs builds every panel in a 210-unit space; paths scale through the viewbox and node
-    // rectangles are scaled by hand so dots and labels grow with the box.
-    property <float> px-per-unit: 1.4285714;   // 300px square drawing / 210-unit geometry
-    property <length> draw-offset-x: 30px;      // letterbox the square drawing in the wider card
-    width: 360px; height: 300px;
-    background: transparent; border-radius: 6px; clip: true;
-    Path { x: root.draw-offset-x; y: 0px; width: 300px; height: 300px; viewbox-x: 0; viewbox-y: 0; viewbox-width: 210; viewbox-height: 210; commands: root.edges; fill: transparent; stroke: Theme.border; stroke-width: 1px; }
-    Path { x: root.draw-offset-x; y: 0px; width: 300px; height: 300px; viewbox-x: 0; viewbox-y: 0; viewbox-width: 210; viewbox-height: 210; commands: root.lines; fill: transparent; stroke: Theme.c3; stroke-width: 1.4px; }
-    Path { x: root.draw-offset-x; y: 0px; width: 300px; height: 300px; viewbox-x: 0; viewbox-y: 0; viewbox-width: 210; viewbox-height: 210; commands: root.hand; fill: transparent; stroke: Theme.hi; stroke-width: 2px; }
+    callback focus-window();
+    // view.rs builds every panel in a 210-unit space; the square drawing is centred in the
+    // available field and every node scales with it.
+    in property <length> field-height: 300px;
+    property <length> side: Math.min(root.width - 8px, root.height);
+    property <float> px-per-unit: (root.side / 1px) / 210.0;
+    property <length> draw-offset-x: (root.width - root.side) / 2;
+    property <length> draw-offset-y: (root.height - root.side) / 2;
+    horizontal-stretch: 1; height: root.field-height;
+    background: transparent; clip: true;
+    Path { x: root.draw-offset-x; y: root.draw-offset-y; width: root.side; height: root.side; viewbox-x: 0; viewbox-y: 0; viewbox-width: 210; viewbox-height: 210; commands: root.edges; fill: transparent; stroke: Theme.border; stroke-width: 1px; }
+    Path { x: root.draw-offset-x; y: root.draw-offset-y; width: root.side; height: root.side; viewbox-x: 0; viewbox-y: 0; viewbox-width: 210; viewbox-height: 210; commands: root.lines; fill: transparent; stroke: Theme.c3; stroke-width: 1.4px; }
+    Path { x: root.draw-offset-x; y: root.draw-offset-y; width: root.side; height: root.side; viewbox-x: 0; viewbox-y: 0; viewbox-width: 210; viewbox-height: 210; commands: root.hand; fill: transparent; stroke: Theme.hi; stroke-width: 2px; }
     for n in root.nodes: Rectangle {
         // Pebble-box positions change every step; static panels never show the tween.
         animate x, y { duration: root.reduce-motion ? 0ms : 120ms; }
-        x: root.draw-offset-x + (n.x - n.r) * root.px-per-unit; y: (n.y - n.r) * root.px-per-unit;
+        x: root.draw-offset-x + (n.x - n.r) * root.px-per-unit; y: root.draw-offset-y + (n.y - n.r) * root.px-per-unit;
         width: n.r * 2 * root.px-per-unit; height: n.r * 2 * root.px-per-unit;
         border-radius: n.r * root.px-per-unit;
         property <bool> linked: root.xray-step >= 0 && n.link-step >= 0
@@ -620,11 +659,19 @@ component ModePanel inherits Rectangle {
         // Canvas labels scale with the drawing, so they follow the node radius, not a text role.
         Text { width: parent.width; height: parent.height; text: n.label; font-size: 7px * root.px-per-unit; color: (n.cur || n.on) ? Theme.on-accent : Theme.text; horizontal-alignment: center; vertical-alignment: center; }
     }
+    // Clicking the field or its blank margins moves focus out of a numeric edit.
+    TouchArea {
+        x: 0px; y: 0px; width: parent.width; height: parent.height;
+        clicked => { root.focus-window(); }
+    }
     // Read the drawing under the pointer. The host finds the nearest step-linked mark, so the
     // same link works in the other direction: the matrix lights the cell the mark came from.
     probe := TouchArea {
-        x: root.draw-offset-x; y: 0px; width: 300px; height: 300px;
+        x: root.draw-offset-x; y: root.draw-offset-y; width: root.side; height: root.side;
         moved => { root.probe-at(probe.mouse-x / root.px-per-unit, probe.mouse-y / root.px-per-unit); }
+        pointer-event(e) => {
+            if (e.kind == PointerEventKind.down) { root.focus-window(); }
+        }
         changed has-hover => {
             if (!probe.has-hover) { root.probe-at(-9999px, -9999px); }
         }
@@ -646,7 +693,7 @@ component DropdownList inherits Rectangle {
         VerticalLayout {
             spacing: 3px; padding: 6px; alignment: start;
             for i in root.options.length: Rectangle {
-                height: 24px; border-radius: 3px;
+                height: 24px; border-radius: 0px;
                 background: i == root.current ? @linear-gradient(90deg, Theme.c1 0%, Theme.c2 52%, Theme.c3 100%) : (item-touch.has-hover ? Theme.control-hover : Theme.control);
                 Text { x: 8px; width: parent.width - 16px; height: parent.height; text: root.options[i]; color: i == root.current ? Theme.on-accent : Theme.text; font-size: Type.dense; vertical-alignment: center; overflow: elide; }
                 item-touch := TipTouch { hint: "Select this value"; clicked => { root.selected(i); } }
@@ -672,7 +719,7 @@ component ModeDropdown inherits Rectangle {
             for r in root.rows: Rectangle {
                 height: r.header ? 18px : 24px;
                 width: 444px;
-                border-radius: 3px;
+                border-radius: 0px;
                 background: transparent;
                 if r.header: Text {
                     x: 6px; width: 432px; height: parent.height;
@@ -681,13 +728,13 @@ component ModeDropdown inherits Rectangle {
                 if !r.header: HorizontalLayout {
                     spacing: 6px; padding-left: 0px; padding-right: 0px;
                     Rectangle {
-                        horizontal-stretch: 1; height: parent.height; border-radius: 3px;
+                        horizontal-stretch: 1; height: parent.height; border-radius: 0px;
                         background: r.left == root.current ? @linear-gradient(90deg, Theme.c1 0%, Theme.c2 52%, Theme.c3 100%) : (left-touch.has-hover ? Theme.control-hover : Theme.control);
                         Text { x: 6px; width: parent.width - 12px; height: parent.height; text: root.names[r.left]; color: r.left == root.current ? Theme.on-accent : Theme.text; font-size: Type.value; vertical-alignment: center; overflow: elide; }
                         left-touch := TipTouch { hint: "Select this mode"; clicked => { root.selected(r.left); } }
                     }
                     if r.has-right: Rectangle {
-                        horizontal-stretch: 1; height: parent.height; border-radius: 3px;
+                        horizontal-stretch: 1; height: parent.height; border-radius: 0px;
                         background: r.right == root.current ? @linear-gradient(90deg, Theme.c1 0%, Theme.c2 52%, Theme.c3 100%) : (right-touch.has-hover ? Theme.control-hover : Theme.control);
                         Text { x: 6px; width: parent.width - 12px; height: parent.height; text: root.names[r.right]; color: r.right == root.current ? Theme.on-accent : Theme.text; font-size: Type.value; vertical-alignment: center; overflow: elide; }
                         right-touch := TipTouch { hint: "Select this mode"; clicked => { root.selected(r.right); } }
@@ -699,24 +746,116 @@ component ModeDropdown inherits Rectangle {
     }
 }
 
+// A drawn toolbar key: square, control fill, 12px stroke mark.
+component ToolKey inherits Rectangle {
+    in property <string> path;
+    in property <string> hint;
+    in property <bool> active: false;
+    in property <length> key-width: 24px;
+    callback clicked;
+    width: root.key-width; height: 24px;
+    background: root.active ? Theme.c1 : (touch.has-hover ? Theme.control-hover : Theme.control);
+    Path {
+        x: (parent.width - 12px) / 2; y: 6px; width: 12px; height: 12px;
+        viewbox-width: 12; viewbox-height: 12;
+        commands: root.path;
+        fill: transparent; stroke: root.active ? Theme.on-accent : Theme.text; stroke-width: 1.2px;
+    }
+    touch := TipTouch { width: parent.width; height: parent.height; hint: root.hint; clicked => { root.clicked(); } }
+}
+// Phase Field tick rail: one mark per generator, the active one a phosphor block.
+component TickRail inherits Rectangle {
+    in property <int> current: 0;
+    in property <[string]> names;
+    // Host indices in display order. Empty keeps the host order for standalone renders.
+    in property <[int]> order;
+    callback selected(int);
+    callback scrolled(int);
+    property <int> count: root.order.length > 0 ? root.order.length : root.names.length;
+    pure function host(i: int) -> int {
+        return root.order.length > 0 ? root.order[i] : i;
+    }
+    width: 34px; background: Theme.bg1;
+    Rectangle { x: 33px; width: 1px; height: parent.height; background: Theme.border; }
+    Text { x: 8px; y: 0px; width: 20px; text: "M"; color: Theme.text-muted; font-size: Type.label; letter-spacing: 1px; }
+    // Scroll on the rail itself, not only on a tick.
+    TouchArea {
+        x: 0px; y: 0px; width: parent.width; height: parent.height;
+        scroll-event(e) => {
+            if (e.delta-y != 0px) { root.scrolled(e.delta-y > 0px ? -1 : 1); accept } else { reject }
+        }
+    }
+    for i in root.count: Rectangle {
+        y: 16px + i * 18px;
+        x: 8px; width: root.host(i) == root.current ? 20px : 12px; height: root.host(i) == root.current ? 5px : 2px;
+        background: root.host(i) == root.current ? Theme.c1 : Theme.text-muted;
+        TipTouch {
+            width: 26px; height: 17px;
+            hint: root.host(i) < root.names.length ? "\{i + 1} · \{root.names[root.host(i)]}" : "";
+            clicked => { root.selected(root.host(i)); }
+            scroll-event(e) => {
+                if (e.delta-y != 0px) { root.scrolled(e.delta-y > 0px ? -1 : 1); accept } else { reject }
+            }
+        }
+    }
+}
+// Always-reserved horizontal scrollbar for the step matrix. Slint's as-needed bar was lost
+// against the bottom rule and could be clipped by the ledger row.
+component MatrixBar inherits Rectangle {
+    in property <length> content-width: 0px;
+    in property <length> viewport-width: 0px;
+    in property <length> offset: 0px;
+    callback scrolled(length);
+    height: 8px;
+    background: transparent;
+    property <length> range: Math.max(1px, root.content-width - root.viewport-width);
+    property <bool> overflowing: root.content-width > root.viewport-width + 0.5px;
+    // ScrollView viewport-x is negative when scrolled right.
+    property <length> scroll: Math.max(0px, -root.offset);
+    property <length> thumb-width: Math.min(root.width, Math.max(24px, root.width * root.viewport-width / Math.max(root.content-width, 1px)));
+    property <length> travel: Math.max(1px, root.width - root.thumb-width);
+    property <length> thumb-x: Math.max(0px, Math.min(root.travel, root.scroll / root.range * root.travel));
+    bar-touch := TouchArea {
+        x: 0px; y: 0px; width: parent.width; height: parent.height;
+        enabled: root.overflowing;
+        pointer-event(e) => {
+            if (e.kind == PointerEventKind.down || (e.kind == PointerEventKind.move && bar-touch.pressed)) {
+                let t = Math.max(0px, Math.min(root.travel, bar-touch.mouse-x - root.thumb-width / 2));
+                root.scrolled(root.range * (t / root.travel));
+            }
+        }
+    }
+    if root.overflowing: Rectangle {
+        x: root.thumb-x; y: 1px; width: root.thumb-width; height: parent.height - 2px;
+        background: bar-touch.has-hover ? Theme.c1 : Theme.c1.with-alpha(0.55);
+    }
+}
+
 export component AppWindow inherits Window {
     title: "nrum seq";
     // Fixed layout size: the window never resizes, so the host cannot fight over it.
     in property <length> base-width: 860px;
     in property <length> base-height: 768px;
+    // The 796px content area splits 40/60: a 318px phase field, an 8px gutter, a 470px rack.
+    property <length> view-width: 318px;
+    property <length> rack-width: 470px;
+    property <length> rack-x: 326px;
     preferred-width: root.base-width; preferred-height: root.base-height;
     background: @linear-gradient(135deg, Theme.bg1 0%, Theme.bg2 50%, Theme.bg3 100%);
     in property <int> mode: 0;
+    // Rail ticks are host mode indices in display order.
+    in property <[int]> rail-order;
     in property <string> version;
     in property <[string]> preset-names;
     in property <float> steps: 16;
+    // Cells in the generated pattern. The matrix follows this, not the raw Steps slider, so a
+    // modulated snapshot cannot clip the last bars or wrap the playhead at a different step.
+    in property <int> pattern-steps: 16;
     in property <float> max-steps: 256;
     in property <bool> round-steps: true;
-    // Grid cells the generator will fill, mirroring `cell_count_for`: snap rounds, free length
-    // takes the ceiling. Header and bounds read this so they cannot disagree with the matrix.
-    property <int> cells: root.round-steps ? Math.round(root.steps) : Math.ceil(root.steps);
+    out property <int> cells: Math.max(1, root.pattern-steps);
     // Zoom is a multiplier over the natural cell width, so large patterns still scroll.
-    property <length> base-cell-width: root.cells < 64 ? Math.max(14px, 780px / root.cells) : 14px;
+    property <length> base-cell-width: root.cells < 64 ? Math.max(10px, 688px / root.cells) : 10px;
     in-out property <float> matrix-zoom: 1.0;
     property <length> matrix-cell-width: root.base-cell-width * root.matrix-zoom;
     // Keep every step visible when the pattern is zoomed out: below 3px a 1px gap would eat the
@@ -725,12 +864,15 @@ export component AppWindow inherits Window {
     property <length> matrix-cell-radius: root.matrix-cell-width >= 6px ? 2px : 0px;
     property <bool> show-beat-lines: root.matrix-cell-width * root.steps-per-beat >= 4px;
     in-out property <float> matrix-row-zoom: 1.0;
-    property <length> matrix-row-height: 22px * root.matrix-row-zoom;
+    property <length> matrix-row-height: 30px * root.matrix-row-zoom;
     in-out property <length> matrix-scroll-y: 0px;
     // Musical grid, pushed from the host clock rate (4 = 1/16, 6 = 1/16 triplets, ...).
     in property <int> steps-per-beat: 4;
     in property <int> steps-per-bar: 16;
     property <int> bar-count: Math.ceil(root.cells / root.steps-per-bar);
+    pure function bars-label() -> string {
+        return root.bar-count == 1 ? "BAR" : "BARS";
+    }
     // Slint instantiates a repeater body even when it is invisible, so a zoomed-out pattern used
     // to create every bar label and beat rule for nothing. Counts drop to zero instead.
     property <int> beat-line-count: root.show-beat-lines ? root.bar-count * 4 : 0;
@@ -752,6 +894,11 @@ export component AppWindow inherits Window {
     property <bool> cursor-visible: nav.has-focus && root.cursor-engaged;
     changed cursor-visible => {
         if (cursor-visible) { root.xray-hover(root.cursor-lane, root.cursor-step); }
+    }
+    // A shorter regenerated pattern must not leave the viewport parked past its last bar.
+    changed cells => {
+        let max-offset = Math.max(0px, root.cells * root.matrix-cell-width - matrix-scroll.width);
+        root.matrix-x = Math.max(-max-offset, Math.min(0px, root.matrix-x));
     }
     // Signal x-ray. `hover-*` is the step under the matrix pointer, `probe-*` the mark under the
     // drawing pointer. They never feed each other, so the two surfaces stay independently held.
@@ -928,7 +1075,7 @@ export component AppWindow inherits Window {
     // DAW track hosting this instance; empty when the host does not report one.
     in property <string> track-name: "";
     // Any text field with keyboard focus. Rust reads this each frame (see `keys.rs`).
-    out property <bool> text-focused: midi-input.has-focus || max-steps-box.editing;
+    out property <bool> text-focused: midi-input.has-focus || max-steps-box.editing || ParamEdit.open;
     in-out property <string> export-status: "";
     // -1 forces the first update tick to push the real palette (project or global setting)
     // instead of leaving the Slint defaults visible.
@@ -1233,9 +1380,9 @@ export component AppWindow inherits Window {
         { label: root.ca-label(root.mode), min: 0, max: 255, value: root.ca-rule, text: root.mode == 16 ? "\{Math.round(root.ca-rule / 255 * 100)}%" : "\{Math.round(root.ca-rule)}", step: 1, number: root.mode == 16 ? "\{Math.round(root.ca-rule / 255 * 100)}" : "\{Math.round(root.ca-rule)}", scale: root.mode == 16 ? 2.55 : 1 },
         { label: "Probability", min: 0, max: 1, value: root.probability, text: "\{Math.round(root.probability * 100)}%", step: 0.01, number: "\{Math.round(root.probability * 100)}", scale: 0.01 },
         { label: "Velocity", min: 0.01, max: 1, value: root.velocity, text: "\{Math.round(root.velocity * 100)}%", step: 0.01, number: "\{Math.round(root.velocity * 100)}", scale: 0.01 },
-        { label: root.regen-label(root.mode), min: 0, max: 256, value: root.regenerate-every, text: "\{Math.round(root.regenerate-every)}", step: 1, number: "\{Math.round(root.regenerate-every)}", scale: 1 },
+        { label: "Regenerate after", min: 0, max: 256, value: root.regenerate-every, text: "\{Math.round(root.regenerate-every)}", step: 1, number: "\{Math.round(root.regenerate-every)}", scale: 1 },
         { label: root.symmetry-label(root.mode), min: 1, max: 8, value: root.symmetry, text: root.symmetry-text(root.mode, root.symmetry), step: 1, number: "\{Math.round(root.symmetry)}", scale: 1 },
-        { label: "Randomize after lengths", min: 0, max: 256, value: root.randomize-after-lengths, text: "\{Math.round(root.randomize-after-lengths)}", step: 1, number: "\{Math.round(root.randomize-after-lengths)}", scale: 1 },
+        { label: "Randomize after", min: 0, max: 256, value: root.randomize-after-lengths, text: "\{Math.round(root.randomize-after-lengths)}", step: 1, number: "\{Math.round(root.randomize-after-lengths)}", scale: 1 },
         { label: "Swing", min: 0, max: 0.5, value: root.swing, text: "\{Math.round(root.swing * 300)}%", step: 0.01, number: "\{Math.round(root.swing * 300)}", scale: 1.0 / 300.0 },
         { label: "Gate", min: 0.02, max: 1, value: root.gate, text: "\{Math.round(root.gate * 100)}%", step: 0.01, number: "\{Math.round(root.gate * 100)}", scale: 0.01 },
         { label: "Transition bias", min: 0, max: 255, value: root.markov-bias, text: "\{Math.round(root.markov-bias)}", step: 1, number: "\{Math.round(root.markov-bias)}", scale: 1 }
@@ -1250,13 +1397,12 @@ export component AppWindow inherits Window {
             if (root.handle-key(event.text)) { return accept; }
             reject
         }
-
-        // Faint graph paper for Sketch; it sits below the layout so only gaps between cards show it.
-        Rectangle {
-            visible: root.theme-index == 0;
-            for i in 38: Rectangle { y: (i + 1) * 20px; height: 1px; background: Theme.border.with-alpha(0.16); }
-            for i in 43: Rectangle { x: (i + 1) * 20px; width: 1px; height: parent.height; background: Theme.border.with-alpha(0.16); }
+        // Empty-space clicks move focus back to the window, closing a numeric editor.
+        TouchArea {
+            width: parent.width; height: parent.height;
+            clicked => { nav.focus(); }
         }
+
         Timer {
             interval: 180ms;
             running: root.regen-pulse;
@@ -1289,79 +1435,34 @@ export component AppWindow inherits Window {
         }
 
     VerticalLayout {
-        padding: 14px; spacing: 8px;
-        HorizontalLayout {
-            height: 34px; spacing: 6px;
-            Text { text: "nrum seq"; color: Theme.text; font-size: Type.display; font-weight: 700; letter-spacing: 0.5px; vertical-alignment: center; }
-            Text { visible: root.track-name != ""; text: "· \{root.track-name}"; color: Theme.text-muted; font-size: Type.caption; vertical-alignment: center; overflow: elide; }
-            // Hover descriptions live in the bottom status strip, clear of the pointer.
-            Rectangle { horizontal-stretch: 1; }
-            Text { text: "CLOCK RATE"; color: Theme.text-muted; font-size: Type.dense; vertical-alignment: center; }
-            // Clock-rate picker: sized like nelody seq's rate field.
-            Rectangle {
-                width: 70px; height: 25px; border-radius: 4px; background: clock-field-touch.has-hover ? Theme.control-hover : Theme.control; border-width: 1px; border-color: Theme.border;
-                Text { x: 0px; width: parent.width; height: parent.height; text: root.rate < root.rate-names.length ? root.rate-names[root.rate] : ""; color: Theme.text; font-size: Type.dense; horizontal-alignment: center; vertical-alignment: center; overflow: elide; }
-                clock-field-touch := TipTouch { hint: "Choose the clock rate";
-                    clicked => {
-                        root.clock-menu-open = !root.clock-menu-open;
-                        if (root.clock-menu-open) { root.clock-menu-x = clock-field-touch.absolute-position.x; root.clock-menu-y = clock-field-touch.absolute-position.y + clock-field-touch.height + 2px; }
-                        root.wave-menu-open = false;
+        padding-left: 50px; padding-right: 14px; padding-top: 8px; padding-bottom: 6px; spacing: 0px;
+
+        // 1. Phase Field banner: the generator name is the poster; the meta line sits below it.
+        VerticalLayout {
+            height: 58px; spacing: 0px;
+            HorizontalLayout {
+                height: 38px; spacing: 8px;
+                Rectangle {
+                    width: 400px; height: 38px; background: transparent;
+                    HorizontalLayout {
+                        height: parent.height; spacing: 4px; alignment: start;
+                        Text { text: root.mode-names[root.mode]; color: Theme.c1; font-size: Type.poster; font-weight: 300; letter-spacing: 2.4px; vertical-alignment: center; horizontal-alignment: left; }
+                        Path { y: (parent.height - 14px) / 2; width: 14px; height: 14px; viewbox-width: 10; viewbox-height: 10; commands: "M0 1 H2 M4 1 H10 M0 4 H2 M4 4 H10 M0 7 H2 M4 7 H10"; fill: transparent; stroke: Theme.text-muted; stroke-width: 1px; }
+                        Path { y: (parent.height - 6px) / 2; width: 8px; height: 6px; viewbox-width: 6; viewbox-height: 4; commands: "M0.5 0.5 L3 3 L5.5 0.5"; fill: transparent; stroke: Theme.text-muted; stroke-width: 1.1px; }
                     }
-                    scroll-event(e) => {
-                        if (e.delta-y != 0px) {
-                            root.set-rate((root.rate + (e.delta-y > 0px ? 1 : -1)).clamp(0, root.rate-names.length - 1));
-                            accept
-                        } else {
-                            reject
-                        }
-                    }
-                }
-            }
-            Rectangle { width: 72px; height: 24px; border-radius: 4px; background: root.free-run ? Theme.c1.with-alpha(0.22) : Theme.control; Text { text: "free-run"; color: Theme.text; font-size: Type.caption; horizontal-alignment: center; vertical-alignment: center; } free-touch := TipTouch { hint: "Run the internal clock when the host transport is stopped"; clicked => { root.toggle-free-run(); } } }
-            Text { text: root.free-run ? "FREE-RUN CLOCK: ON" : "SYNC: HOST TRANSPORT"; color: root.free-run ? Theme.c1 : Theme.text-muted; font-size: Type.caption; vertical-alignment: center; }
-            Rectangle {
-                width: 112px; height: 30px; border-radius: 5px; background: Theme.hi;
-                border-width: generate-touch.has-hover ? 2px : 0px; border-color: Theme.c1;
-                Text { text: root.generate-on ? "RE-GENERATE ↻" : "GENERATE ↻"; color: Theme.on-accent; font-size: Type.value; font-weight: 700; horizontal-alignment: center; vertical-alignment: center; }
-                // The shared focus ring is the same hue as this fill, so the primary action carries
-                // its own contrasting inset ring.
-                if generate-touch.has-focus: Rectangle {
-                    x: 2px; y: 2px; width: parent.width - 4px; height: parent.height - 4px;
-                    border-radius: 3px; border-width: 1px; border-color: Theme.on-accent; background: transparent;
-                }
-                generate-touch := TipTouch { hint: "Create a new deterministic variation of the current pattern"; clicked => { root.regen-pulse = true; root.generate-pressed(); } }
-            }
-            Rectangle { width: 112px; height: 30px; border-radius: 5px; background: randomize-touch.has-hover ? Theme.control-hover : Theme.control; Text { text: "RANDOMIZE ⚄"; color: Theme.text; font-size: Type.value; horizontal-alignment: center; vertical-alignment: center; } randomize-touch := TipTouch { hint: "Randomize the parameter groups enabled in RANDOMIZE SCOPE"; clicked => { root.randomize-pressed(); } } }
-            Rectangle { width: 40px; height: 30px; border-radius: 5px; background: settings-touch.has-hover ? Theme.c2 : Theme.control; Text { text: "⚙"; color: settings-touch.has-hover ? Theme.on-accent : Theme.text; font-size: Type.glyph-large; horizontal-alignment: center; vertical-alignment: center; } settings-touch := TipTouch { hint: "Open settings: theme, presets, limits, export and credits"; clicked => { root.settings-open = !root.settings-open; } } }
-        }
-        HorizontalLayout {
-            // 300px fits the description and live math line without squeezing the sliders.
-            height: 300px; spacing: 10px;
-            ModePanel {
-                nodes: root.view-nodes; edges: root.view-edges; lines: root.view-lines; hand: root.view-hand;
-                reduce-motion: root.reduce-motion;
-                xray-lane: root.hover-step >= 0 ? root.hover-lane : (root.cursor-visible ? root.cursor-lane : -1);
-                xray-step: root.hover-step >= 0 ? root.hover-step : (root.cursor-visible ? root.cursor-step : -1);
-                xray-active: root.xray-active;
-                probe-at(x, y) => { root.probe-at(x, y); }
-            }
-            VerticalLayout {
-                spacing: 3px; alignment: start;
-                mode-header := Rectangle {
-                    height: 30px; border-radius: 4px;
-                    background: mode-menu-touch.has-hover ? Theme.control-hover : Theme.control;
-                    Text { x: 8px; width: parent.width - 16px; height: parent.height; text: "MODE  ·  \{root.mode-names[root.mode]}  ▾"; color: Theme.c1; font-size: Type.title; font-weight: 700; vertical-alignment: center; overflow: elide; }
-                    mode-menu-touch := TipTouch { hint: "Open the grouped generator mode list";
+                    mode-touch := TipTouch {
+                        width: parent.width; height: parent.height;
+                        hint: "Open the grouped generator list; scroll the banner to step modes";
                         clicked => {
                             root.mode-menu-open = !root.mode-menu-open;
                             if (root.mode-menu-open) {
-                                root.mode-menu-x = mode-header.absolute-position.x;
-                                root.mode-menu-y = mode-header.absolute-position.y + mode-header.height + 2px;
+                                root.mode-menu-x = mode-touch.absolute-position.x;
+                                root.mode-menu-y = mode-touch.absolute-position.y + 38px;
                             }
                         }
                         scroll-event(e) => {
                             if (e.delta-y != 0px) {
-                                root.step-mode(e.delta-y > 0px ? 1 : -1);
+                                root.step-mode(e.delta-y > 0px ? -1 : 1);
                                 accept
                             } else {
                                 reject
@@ -1369,34 +1470,139 @@ export component AppWindow inherits Window {
                         }
                     }
                 }
-                Text { text: root.mode-help[root.mode]; color: Theme.text; font-size: Type.body; horizontal-alignment: left; wrap: word-wrap; }
-                // Live formula with the current snapshot, pushed from the generator's own helpers.
-                Text { text: root.mode-math; color: Theme.text-muted; font-size: Type.value; font-italic: true; horizontal-alignment: left; wrap: word-wrap; }
+                Rectangle { horizontal-stretch: 1; }
+                Rectangle {
+                    width: 180px; height: 30px; background: generate-touch.has-hover ? Theme.c1 : transparent;
+                    border-width: 1px; border-color: Theme.c1;
+                    Text { x: 11px; width: parent.width - 48px; height: parent.height; text: root.generate-on ? "RE-GENERATE" : "GENERATE"; color: generate-touch.has-hover ? Theme.on-accent : Theme.c1; font-size: Type.label; font-weight: 700; letter-spacing: 1.8px; vertical-alignment: center; }
+                    Rectangle { x: parent.width - 34px; y: 2px; width: 31px; height: 24px; background: Theme.c1; }
+                    Path { x: parent.width - 25px; y: 9px; width: 13px; height: 10px; viewbox-width: 13; viewbox-height: 10; commands: "M0 5 H11 M6 0 L11 5 L6 10"; stroke: Theme.on-accent; stroke-width: 1.4px; fill: transparent; }
+                    if generate-touch.has-focus: Rectangle { x: 1px; y: 1px; width: parent.width - 2px; height: parent.height - 2px; border-width: 1px; border-color: Theme.hi; background: transparent; }
+                    generate-touch := TipTouch { width: parent.width; height: parent.height; hint: "Create a new deterministic variation of the current pattern"; clicked => { root.regen-pulse = true; root.generate-pressed(); } }
+                }
+                Rectangle {
+                    width: 104px; height: 30px; background: randomize-touch.has-hover ? Theme.control-hover : transparent;
+                    border-width: 1px; border-color: Theme.border;
+                    Text { width: parent.width; height: parent.height; text: "RANDOMIZE"; color: randomize-touch.has-hover ? Theme.text : Theme.text-muted; font-size: Type.label; letter-spacing: 1.4px; horizontal-alignment: center; vertical-alignment: center; }
+                    randomize-touch := TipTouch { width: parent.width; height: parent.height; hint: "Randomize the parameter groups enabled in RANDOMIZE SCOPE"; clicked => { root.randomize-pressed(); } }
+                }
+                Rectangle {
+                    width: 30px; height: 30px; background: settings-touch.has-hover ? Theme.control-hover : transparent;
+                    border-width: 1px; border-color: Theme.border;
+                    Rectangle { x: 8px; y: 9px; width: 14px; height: 1px; background: Theme.text; }
+                    Rectangle { x: 8px; y: 14px; width: 14px; height: 1px; background: Theme.text; }
+                    Rectangle { x: 8px; y: 19px; width: 14px; height: 1px; background: Theme.text; }
+                    Rectangle { x: 11px; y: 7px; width: 1px; height: 4px; background: Theme.text; }
+                    Rectangle { x: 17px; y: 12px; width: 1px; height: 4px; background: Theme.text; }
+                    Rectangle { x: 13px; y: 18px; width: 1px; height: 4px; background: Theme.text; }
+                    settings-touch := TipTouch { width: parent.width; height: parent.height; hint: "Open settings: theme, presets, limits, export and credits"; clicked => { root.settings-open = !root.settings-open; } }
+                }
+            }
+            HorizontalLayout {
+                height: 20px; spacing: 8px;
+                Text { text: "NRUM SEQ"; color: Theme.text; font-size: Type.label; letter-spacing: 2.4px; vertical-alignment: center; }
+                Rectangle { width: 1px; height: 10px; background: Theme.border; }
+                Text { text: root.track-name != "" ? root.track-name : "CH 01"; color: Theme.text-muted; font-size: Type.label; letter-spacing: 2.4px; vertical-alignment: center; overflow: elide; }
+                Rectangle { horizontal-stretch: 1; }
+                Text { text: "CLOCK"; color: Theme.text-muted; font-size: Type.label; vertical-alignment: center; }
+                Rectangle {
+                    width: 70px; height: 20px; background: clock-field-touch.has-hover ? Theme.control-hover : Theme.control; border-width: 1px; border-color: Theme.border;
+                    Text { x: 0px; width: parent.width - 16px; height: parent.height; text: root.rate < root.rate-names.length ? root.rate-names[root.rate] : ""; color: Theme.text; font-size: Type.label; horizontal-alignment: center; vertical-alignment: center; overflow: elide; }
+                    Path { x: parent.width - 12px; y: 8px; width: 6px; height: 4px; viewbox-width: 6; viewbox-height: 4; commands: "M0.5 0.5 L3 3 L5.5 0.5"; fill: transparent; stroke: Theme.text-muted; stroke-width: 1.1px; }
+                    clock-field-touch := TipTouch { width: parent.width; height: parent.height; hint: "Choose the clock rate";
+                        clicked => {
+                            root.clock-menu-open = !root.clock-menu-open;
+                            if (root.clock-menu-open) { root.clock-menu-x = clock-field-touch.absolute-position.x; root.clock-menu-y = clock-field-touch.absolute-position.y + clock-field-touch.height + 2px; }
+                            root.wave-menu-open = false;
+                        }
+                        scroll-event(e) => {
+                            if (e.delta-y != 0px) {
+                                root.set-rate((root.rate + (e.delta-y > 0px ? 1 : -1)).clamp(0, root.rate-names.length - 1));
+                                accept
+                            } else {
+                                reject
+                            }
+                        }
+                    }
+                }
+                Rectangle {
+                    width: 104px; height: 20px; background: root.free-run ? Theme.c1 : Theme.control; border-width: 1px; border-color: Theme.border;
+                    Rectangle { x: 8px; y: 5px; width: 22px; height: 10px; border-width: 1px; border-color: root.free-run ? Theme.on-accent : Theme.border; background: transparent; Rectangle { x: root.free-run ? 12px : 0px; y: 0px; width: 8px; height: 8px; background: root.free-run ? Theme.on-accent : Theme.text-muted; } }
+                    Text { x: 36px; width: parent.width - 40px; height: parent.height; text: root.free-run ? "FREE" : "HOST"; color: root.free-run ? Theme.on-accent : Theme.text-muted; font-size: Type.label; letter-spacing: 1px; vertical-alignment: center; }
+                    free-touch := TipTouch { width: parent.width; height: parent.height; hint: "Run the internal clock when the host transport is stopped"; clicked => { root.toggle-free-run(); } }
+                }
+                Rectangle { width: 4px; }
+            }
+        }
+        Rectangle { height: 1px; background: Theme.border; }
+        Rectangle { height: 6px; }
+
+        // 2. One phase field owns the left; the fader rack reads as a measured column beside it.
+        Rectangle {
+            height: 320px;
+            ModePanel {
+                x: 0px; y: 0px; width: root.view-width; field-height: 320px;
+                nodes: root.view-nodes; edges: root.view-edges; lines: root.view-lines; hand: root.view-hand;
+                reduce-motion: root.reduce-motion;
+                xray-lane: root.hover-step >= 0 ? root.hover-lane : (root.cursor-visible ? root.cursor-lane : -1);
+                xray-step: root.hover-step >= 0 ? root.hover-step : (root.cursor-visible ? root.cursor-step : -1);
+                xray-active: root.xray-active;
+                probe-at(x, y) => { root.probe-at(x, y); }
+                focus-window() => { nav.focus(); }
+            }
+            VerticalLayout {
+                x: root.rack-x; y: 0px; width: root.rack-width; height: 320px; spacing: 1px; alignment: stretch;
+                ScrollView {
+                    height: 85px;
+                    vertical-scrollbar-policy: as-needed;
+                    horizontal-scrollbar-policy: always-off;
+                    VerticalLayout {
+                        width: root.rack-width - 12px;
+                        padding-top: 6px; padding-bottom: 2px;
+                        Text { width: parent.width; text: root.mode-help[root.mode]; color: Theme.text; font-size: Type.help; horizontal-alignment: left; wrap: word-wrap; }
+                    }
+                }
+                Text {
+                    width: parent.width; height: 36px; text: root.mode-math; color: Theme.text-muted;
+                    font-size: Type.math; font-italic: true;
+                    horizontal-alignment: left; vertical-alignment: top;
+                    wrap: word-wrap; overflow: elide;
+                }
                 Rectangle { height: 2px; }
-                HorizontalLayout { spacing: 5px;
-                    OptSlider { opt: root.opts[0]; mod-target: 0; changed(v) => { root.set-opt(0, v); } }
-                    if root.shows-param(root.mode, 1): OptSlider { opt: root.opts[1]; mod-target: 1; changed(v) => { root.set-opt(1, v); } }
-                    OptSlider { opt: root.opts[2]; mod-target: 2; changed(v) => { root.set-opt(2, v); } }
-                    OptSlider { opt: root.opts[3]; mod-target: 3; changed(v) => { root.set-opt(3, v); } }
-                }
-                HorizontalLayout {
-                    spacing: 5px;
-                    OptSlider { opt: root.opts[4]; mod-target: 4; changed(v) => { root.set-opt(4, v); } }
-                    if root.shows-param(root.mode, 5): OptSlider { opt: root.opts[5]; mod-target: 5; changed(v) => { root.set-opt(5, v); } }
-                    if root.shows-param(root.mode, 6): OptSlider { opt: root.opts[6]; mod-target: 6; changed(v) => { root.set-opt(6, v); } }
-                    if root.shows-param(root.mode, 7): OptSlider { opt: root.opts[7]; mod-target: 7; changed(v) => { root.set-opt(7, v); } }
-                }
-                HorizontalLayout { spacing: 5px;
-                    OptSlider { horizontal-stretch: 1; opt: root.opts[8]; mod-target: 8; changed(v) => { root.set-opt(8, v); } }
-                    OptSlider { width: 100px; opt: root.opts[9]; mod-target: 11; changed(v) => { root.set-opt(9, v); } }
-                    OptSlider { width: 100px; opt: root.opts[13]; mod-target: 9; changed(v) => { root.set-opt(13, v); } }
-                    OptSlider { width: 82px; opt: root.opts[14]; mod-target: 10; changed(v) => { root.set-opt(15, v); } }
-                }
-                if root.shows-param(root.mode, 11): HorizontalLayout { spacing: 5px; OptSlider { opt: root.opts[11]; mod-target: 13; changed(v) => { root.set-opt(11, v); } } }
-                if root.mode == 7: HorizontalLayout { spacing: 5px; OptSlider { width: 170px; opt: root.opts[15]; changed(v) => { root.set-markov-bias(v); } } Text { horizontal-stretch: 1; text: "rest · repeat · role · novelty (2 bits each)"; color: Theme.text-muted; font-size: Type.caption; vertical-alignment: center; overflow: elide; } }
-                if root.mode == 4: HorizontalLayout {
-                    WavePicker {
-                        width: 200px; height: 28px;
+                Rectangle { height: 1px; background: Theme.border; }
+                Rectangle { height: 2px; }
+                VerticalLayout {
+                    spacing: 0px;
+                    HorizontalLayout { spacing: 4px;
+                        OptSlider { opt: root.opts[0]; mod-target: 0; changed(v) => { root.set-opt(0, v); } }
+                        if root.shows-param(root.mode, 1): OptSlider { opt: root.opts[1]; mod-target: 1; changed(v) => { root.set-opt(1, v); } }
+                    }
+                    HorizontalLayout { spacing: 4px;
+                        OptSlider { opt: root.opts[2]; mod-target: 2; changed(v) => { root.set-opt(2, v); } }
+                        OptSlider { opt: root.opts[3]; mod-target: 3; changed(v) => { root.set-opt(3, v); } }
+                    }
+                    HorizontalLayout { spacing: 4px;
+                        OptSlider { opt: root.opts[4]; mod-target: 4; changed(v) => { root.set-opt(4, v); } }
+                        if root.shows-param(root.mode, 5): OptSlider { opt: root.opts[5]; mod-target: 5; changed(v) => { root.set-opt(5, v); } }
+                    }
+                    if root.shows-param(root.mode, 6) || root.shows-param(root.mode, 7): HorizontalLayout { spacing: 4px;
+                        if root.shows-param(root.mode, 6): OptSlider { opt: root.opts[6]; mod-target: 6; changed(v) => { root.set-opt(6, v); } }
+                        if root.shows-param(root.mode, 7): OptSlider { opt: root.opts[7]; mod-target: 7; changed(v) => { root.set-opt(7, v); } }
+                    }
+                    HorizontalLayout { spacing: 4px;
+                        OptSlider { opt: root.opts[8]; mod-target: 8; changed(v) => { root.set-opt(8, v); } }
+                        OptSlider { opt: root.opts[9]; mod-target: 11; changed(v) => { root.set-opt(9, v); } }
+                    }
+                    HorizontalLayout { spacing: 4px;
+                        OptSlider { opt: root.opts[13]; mod-target: 9; changed(v) => { root.set-opt(13, v); } }
+                        OptSlider { opt: root.opts[14]; mod-target: 10; changed(v) => { root.set-opt(15, v); } }
+                    }
+                    if root.shows-param(root.mode, 11) || root.mode == 7: HorizontalLayout { spacing: 4px;
+                        if root.shows-param(root.mode, 11): OptSlider { opt: root.opts[11]; mod-target: 13; changed(v) => { root.set-opt(11, v); } }
+                        if root.mode == 7: OptSlider { opt: root.opts[15]; changed(v) => { root.set-markov-bias(v); } }
+                    }
+                    if root.mode == 4: WavePicker {
+                        width: 200px; height: 24px;
                         paths: root.wave-paths; names: root.wave-names; current: root.osc-wave;
                         selected(i) => { root.set-osc-wave(i); }
                         opened(x, y) => {
@@ -1407,22 +1613,20 @@ export component AppWindow inherits Window {
                             root.clock-menu-open = false;
                         }
                     }
-                    Rectangle { horizontal-stretch: 1; }
                 }
             }
         }
-        HorizontalLayout { spacing: 4px;
-            Rectangle { width: 62px; height: 24px; border-radius: 3px; background: root.invert-on ? Theme.c2.with-alpha(0.35) : Theme.control; Text { text: "INVERT"; color: Theme.text; font-size: Type.caption; horizontal-alignment: center; vertical-alignment: center; } invert-touch := TipTouch { hint: "Swap every generated hit with a rest"; clicked => { root.toggle-invert(); } } }
-            Rectangle { width: 62px; height: 24px; border-radius: 3px; background: root.mirror-on ? Theme.c3.with-alpha(0.35) : Theme.control; Text { text: "MIRROR"; color: Theme.text; font-size: Type.caption; horizontal-alignment: center; vertical-alignment: center; } mirror-touch := TipTouch { hint: "Reverse the generated steps after rotation"; clicked => { root.toggle-mirror(); } } }
+        HorizontalLayout { spacing: 4px; height: 24px;
+            ToolKey { key-width: 62px; path: "M1 4 H8 M5 1.5 L8 4 L5 6.5 M11 8 H4 M7 5.5 L4 8 L7 10.5"; hint: "INVERT — Swap every generated hit with a rest"; active: root.invert-on; clicked => { root.toggle-invert(); } }
+            ToolKey { key-width: 62px; path: "M6 1 V11 M2 3.5 L5 6 L2 8.5 Z M10 3.5 L7 6 L10 8.5 Z"; hint: "MIRROR — Reverse the generated steps after rotation"; active: root.mirror-on; clicked => { root.toggle-mirror(); } }
             Rectangle {
-                width: 104px; height: 24px; border-radius: 3px;
-                background: root.edit-mode != 0 ? Theme.c2.with-alpha(0.35) : (edit-menu-touch.has-hover ? Theme.control-hover : Theme.control);
-                Text {
-                    text: "EDIT · " + root.edit-mode-names[root.edit-mode] + " ▾";
-                    color: root.edit-mode != 0 ? Theme.text : Theme.text-muted;
-                    font-size: Type.caption; horizontal-alignment: center; vertical-alignment: center; overflow: elide;
-                }
-                edit-menu-touch := TipTouch { hint: "Choose what clicking a matrix step edits";
+                width: 104px; height: 24px;
+                background: edit-menu-touch.has-hover ? Theme.control-hover : Theme.control;
+                border-width: 1px; border-color: root.edit-mode != 0 ? Theme.c1 : Theme.border;
+                Path { x: 7px; y: 6px; width: 12px; height: 12px; viewbox-width: 12; viewbox-height: 12; commands: "M2 10 L2.8 7.2 L8 2 L10 4 L4.8 9.2 Z M7 3 L9 5"; fill: transparent; stroke: root.edit-mode != 0 ? Theme.c1 : Theme.text-muted; stroke-width: 1.1px; }
+                Text { x: 24px; width: parent.width - 44px; height: parent.height; text: root.edit-mode-names[root.edit-mode]; color: root.edit-mode != 0 ? Theme.text : Theme.text-muted; font-size: Type.label; letter-spacing: 1px; vertical-alignment: center; }
+                Path { x: parent.width - 14px; y: 10px; width: 5px; height: 4px; viewbox-width: 5; viewbox-height: 4; commands: "M0.5 0.5 L2.5 2.5 L4.5 0.5"; fill: transparent; stroke: Theme.text-muted; stroke-width: 1px; }
+                edit-menu-touch := TipTouch { width: parent.width; height: parent.height; hint: "EDIT — Choose what clicking a matrix step edits";
                     clicked => {
                         root.edit-menu-open = !root.edit-menu-open;
                         if (root.edit-menu-open) {
@@ -1436,23 +1640,40 @@ export component AppWindow inherits Window {
                     }
                 }
             }
-            Rectangle { width: 44px; height: 24px; border-radius: 3px; background: undo-touch.has-hover ? Theme.control-hover : Theme.control; Text { text: "UNDO"; color: Theme.text; font-size: Type.caption; horizontal-alignment: center; vertical-alignment: center; } undo-touch := TipTouch { hint: "Undo the last manual step edit"; clicked => { root.undo-edit(); } } }
-            Rectangle { width: 44px; height: 24px; border-radius: 3px; background: redo-touch.has-hover ? Theme.control-hover : Theme.control; Text { text: "REDO"; color: Theme.text; font-size: Type.caption; horizontal-alignment: center; vertical-alignment: center; } redo-touch := TipTouch { hint: "Redo the last undone step edit"; clicked => { root.redo-edit(); } } }
-            Rectangle { width: 8px; }
-            Rectangle { width: 54px; height: 24px; border-radius: 3px; background: clear-edits-touch.has-hover ? Theme.hi : Theme.control; Text { text: "CLR ALL"; color: clear-edits-touch.has-hover ? Theme.on-accent : Theme.text; font-size: Type.caption; horizontal-alignment: center; vertical-alignment: center; } clear-edits-touch := TipTouch { hint: "Clear all manual step edits in this pattern"; clicked => { root.clear-edits(); } } }
-            if root.edit-mode == 7: Rectangle { width: 64px; height: 24px; border-radius: 3px; background: Theme.control; Text { text: "SNAP " + (root.gate-snap-index == 0 ? "1/4" : (root.gate-snap-index == 1 ? "1/2" : (root.gate-snap-index == 2 ? "3/4" : "1"))); color: Theme.text; font-size: Type.caption; horizontal-alignment: center; vertical-alignment: center; } gate-snap-touch := TipTouch { hint: "Gate snap: click to cycle 1/4, 1/2, 3/4 or 1 step"; clicked => { root.gate-snap-index = Math.mod(root.gate-snap-index + 1, 4); } } }
+            ToolKey { key-width: 44px; path: "M3 2.5 L1 4.5 L3 6.5 M1 4.5 H10"; hint: "UNDO — Undo the last manual step edit"; clicked => { root.undo-edit(); } }
+            ToolKey { key-width: 44px; path: "M9 2.5 L11 4.5 L9 6.5 M11 4.5 H2"; hint: "REDO — Redo the last undone step edit"; clicked => { root.redo-edit(); } }
+            ToolKey { key-width: 54px; path: "M2.5 8.5 L7 4 L10 7 L5.5 11.5 H2.5 Z M1 11 H9"; hint: "CLR ALL — Clear all manual step edits in this pattern"; clicked => { root.clear-edits(); } }
+            if root.edit-mode == 7: Rectangle {
+                width: 64px; height: 24px; background: Theme.control;
+                Text { width: parent.width; height: parent.height; text: "SNAP " + (root.gate-snap-index == 0 ? "1/4" : (root.gate-snap-index == 1 ? "1/2" : (root.gate-snap-index == 2 ? "3/4" : "1"))); color: Theme.text; font-size: Type.label; horizontal-alignment: center; vertical-alignment: center; }
+                gate-snap-touch := TipTouch { width: parent.width; height: parent.height; hint: "Gate snap: click to cycle 1/4, 1/2, 3/4 or 1 step"; clicked => { root.gate-snap-index = Math.mod(root.gate-snap-index + 1, 4); } }
+            }
             Rectangle { horizontal-stretch: 1; }
-            Rectangle { width: 24px; height: 24px; border-radius: 3px; background: zoom-out.has-hover ? Theme.control-hover : Theme.control; Text { text: "−"; color: Theme.text; font-size: Type.glyph; horizontal-alignment: center; vertical-alignment: center; } zoom-out := TipTouch { hint: "Zoom the matrix out"; clicked => { root.zoom-matrix(0.8); } } }
-            Rectangle { width: 24px; height: 24px; border-radius: 3px; background: zoom-in.has-hover ? Theme.control-hover : Theme.control; Text { text: "+"; color: Theme.text; font-size: Type.glyph; horizontal-alignment: center; vertical-alignment: center; } zoom-in := TipTouch { hint: "Zoom the matrix in"; clicked => { root.zoom-matrix(1.25); } } }
-            Rectangle { width: 36px; height: 24px; border-radius: 3px; background: fit-touch.has-hover ? Theme.control-hover : Theme.control; Text { text: "FIT"; color: Theme.text; font-size: Type.caption; horizontal-alignment: center; vertical-alignment: center; } fit-touch := TipTouch { hint: "Fit the whole pattern in the matrix"; clicked => { root.fit-matrix(); } } }
-            Rectangle { width: 28px; height: 24px; border-radius: 3px; background: row-out.has-hover ? Theme.control-hover : Theme.control; Text { text: "V−"; color: Theme.text; font-size: Type.caption; horizontal-alignment: center; vertical-alignment: center; } row-out := TipTouch { hint: "Make lane rows shorter (vertical zoom out)"; clicked => { root.matrix-row-zoom = Math.max(0.65, root.matrix-row-zoom * 0.85); } } }
-            Rectangle { width: 28px; height: 24px; border-radius: 3px; background: row-in.has-hover ? Theme.control-hover : Theme.control; Text { text: "V+"; color: Theme.text; font-size: Type.caption; horizontal-alignment: center; vertical-alignment: center; } row-in := TipTouch { hint: "Make lane rows taller (vertical zoom in)"; clicked => { root.matrix-row-zoom = Math.min(1.55, root.matrix-row-zoom * 1.15); } } }
-            Rectangle { width: 86px; height: 24px; border-radius: 3px; background: root.follow-step ? Theme.c1.with-alpha(0.16) : (follow-touch.has-hover ? Theme.control-hover : Theme.control); Text { text: root.follow-step ? "FOLLOW: ON" : "FOLLOW: OFF"; color: root.follow-step ? Theme.c1 : Theme.text-muted; font-size: Type.caption; horizontal-alignment: center; vertical-alignment: center; } follow-touch := TipTouch { hint: "Keep the matrix scrolled to the playhead"; clicked => { root.follow-step = !root.follow-step; } } }
+            ToolKey { key-width: 24px; path: "M2 6 H10"; hint: "Zoom the matrix out"; clicked => { root.zoom-matrix(0.8); } }
+            ToolKey { key-width: 24px; path: "M2 6 H10 M6 2 V10"; hint: "Zoom the matrix in"; clicked => { root.zoom-matrix(1.25); } }
+            ToolKey { key-width: 36px; path: "M1 4 V1 H4 M8 1 H11 V4 M11 8 V11 H8 M4 11 H1 V8"; hint: "FIT — Fit the whole pattern in the matrix"; clicked => { root.fit-matrix(); } }
+            ToolKey { key-width: 28px; path: "M1 2 H11 M1 10 H11 M6 4 V7 M4.5 5.5 L6 7 L7.5 5.5"; hint: "V− — Make lane rows shorter"; clicked => { root.matrix-row-zoom = Math.max(0.65, root.matrix-row-zoom * 0.85); } }
+            ToolKey { key-width: 28px; path: "M1 2 H11 M1 10 H11 M6 7 V4 M4.5 5.5 L6 4 L7.5 5.5"; hint: "V+ — Make lane rows taller"; clicked => { root.matrix-row-zoom = Math.min(1.55, root.matrix-row-zoom * 1.15); } }
+            Rectangle {
+                width: 86px; height: 24px; background: Theme.control; border-width: 1px; border-color: Theme.border;
+                HorizontalLayout { padding-left: 8px; padding-right: 4px; spacing: 6px;
+                    Text { text: "FOLLOW"; color: root.follow-step ? Theme.text : Theme.text-muted; font-size: Type.label; letter-spacing: 0.8px; vertical-alignment: center; }
+                    Rectangle {
+                        width: 22px; height: 24px; background: transparent;
+                        Rectangle {
+                            y: 7px; width: 22px; height: 10px; background: Theme.bg1; border-width: 1px; border-color: Theme.border;
+                            Rectangle { x: root.follow-step ? 12px : 1px; y: 1px; width: 8px; height: 8px; background: root.follow-step ? Theme.c1 : Theme.text-muted; }
+                        }
+                    }
+                }
+                follow-touch := TipTouch { width: parent.width; height: parent.height; hint: "Keep the matrix scrolled to the playhead"; clicked => { root.follow-step = !root.follow-step; } }
+            }
         }
+        Rectangle { height: 4px; }
         HorizontalLayout {
             spacing: 4px;
             labels-scroll := ScrollView {
-                width: 100px; height: 288px;
+                width: 104px; height: 268px;
                 vertical-scrollbar-policy: always-off;
                 horizontal-scrollbar-policy: always-off;
                 viewport-height: 14px + root.tracks.length * root.matrix-row-height + (root.tracks.length - 1) * 2px;
@@ -1461,9 +1682,11 @@ export component AppWindow inherits Window {
                     spacing: 2px;
                     Rectangle { height: 14px; }
                     for track in root.tracks: Rectangle {
-                        width: 100px; height: root.matrix-row-height; border-radius: 3px;
+                        width: 104px; height: root.matrix-row-height; border-radius: 0px;
                         background: track.enabled ? Theme.control : Theme.cell-off;
-                        Text { x: 4px; width: parent.width - 8px; height: parent.height; text: track.name; color: track.enabled ? Theme.text : Theme.text-muted.with-alpha(0.55); font-size: Type.caption; vertical-alignment: center; overflow: elide; }
+                        Rectangle { x: 4px; y: (parent.height - 8px) / 2; width: 2px; height: 8px; background: Theme.lanes[Math.mod(track.index, 8)]; }
+                        Text { x: 12px; width: parent.width - 42px; height: parent.height; text: track.name; color: track.enabled ? Theme.text : Theme.text-muted.with-alpha(0.55); font-size: Type.caption; vertical-alignment: center; overflow: elide; }
+                        Text { x: parent.width - 28px; width: 20px; height: parent.height; text: "\{track.note}"; color: Theme.text-muted; font-size: Type.caption; horizontal-alignment: right; vertical-alignment: center; }
                         TipTouch {
                             hint: track.name + " · note " + track.note + " · click to enable or disable";
                             clicked => { root.toggle-track(track.index); }
@@ -1471,14 +1694,17 @@ export component AppWindow inherits Window {
                     }
                 }
             }
-            matrix-scroll := ScrollView {
-                horizontal-stretch: 1; height: 288px;
-                vertical-scrollbar-policy: as-needed;
-                horizontal-scrollbar-policy: as-needed;
-                viewport-width: root.cells * root.matrix-cell-width;
-                viewport-height: 14px + root.tracks.length * root.matrix-row-height + (root.tracks.length - 1) * 2px;
-                viewport-x <=> root.matrix-x;
-                viewport-y <=> root.matrix-scroll-y;
+            VerticalLayout {
+                horizontal-stretch: 1;
+                spacing: 0px;
+                matrix-scroll := ScrollView {
+                    horizontal-stretch: 1; height: 268px;
+                    vertical-scrollbar-policy: as-needed;
+                    horizontal-scrollbar-policy: always-off;
+                    viewport-width: root.cells * root.matrix-cell-width;
+                    viewport-height: 14px + root.tracks.length * root.matrix-row-height + (root.tracks.length - 1) * 2px;
+                    viewport-x <=> root.matrix-x;
+                    viewport-y <=> root.matrix-scroll-y;
                 // User drags/wheel disable following; the follow write lands on `follow-x()`.
                 scrolled() => {
                     if (Math.abs(root.matrix-x - root.follow-x()) > 2px) { root.follow-step = false; }
@@ -1490,6 +1716,7 @@ export component AppWindow inherits Window {
                     Rectangle {
                         width: parent.width; height: 14px;
                         background: Theme.surface.with-alpha(0.35);
+                        Rectangle { y: parent.height - 1px; width: parent.width; height: 1px; background: Theme.border; }
                         for b in root.bar-count: Rectangle {
                             x: b * root.steps-per-bar * root.matrix-cell-width;
                             width: 1px; height: parent.height;
@@ -1520,33 +1747,34 @@ export component AppWindow inherits Window {
                                     width: parent.width - root.matrix-cell-gap; height: parent.height;
                                     border-radius: root.matrix-cell-radius;
                                     // Alternate bars so long patterns remain readable when zoomed out.
-                                    background: Math.mod(Math.floor(cell.step / root.steps-per-bar), 2) == 0
-                                        ? (cell.hit ? Theme.cell-off : Theme.surface)
-                                        : Theme.cell-off.with-alpha(cell.hit ? 0.78 : 0.85);
+                                    background: cell.hit
+                                        ? Theme.cell-off
+                                        : (Math.mod(Math.floor(cell.step / root.steps-per-bar), 2) == 0 ? Theme.surface : Theme.bg1);
                                     opacity: track.enabled ? 1.0 : 0.35;
                                     property <bool> cursor-cell: root.cursor-visible
                                         && cell.step == root.cursor-step && track.index == root.cursor-lane;
                                     property <bool> probe-cell: root.probe-step >= 0 && cell.step == root.probe-step
                                         && (root.probe-lane < 0 || root.probe-lane == track.index);
-                                    border-width: probe-cell ? 2px : (cell.playing ? 2px : (cursor-cell ? 2px : (cell.edited ? 1px : 0px)));
+                                    border-width: probe-cell ? 2px : (cursor-cell ? 2px : (cell.edited ? 1px : 0px));
                                     border-color: probe-cell ? Theme.hi : (cell.playing ? Theme.hi : (cursor-cell ? Theme.c1 : Theme.border));
                                     if cell.playing: Rectangle {
                                         x: 0px; y: 0px; width: parent.width; height: parent.height;
-                                        background: Theme.hi.with-alpha(0.08);
+                                        background: Theme.hi.with-alpha(0.07);
                                     }
+                                    if cell.playing: Rectangle { x: 0px; y: 0px; width: 1px; height: parent.height; background: Theme.hi; }
                                     // One note body per ratchet segment: width = gate,
                                     // height = velocity, opacity = probability, lane colour = lane.
                                     property <int> segments: cell.ratchet < 1 ? 1 : cell.ratchet;
                                     property <length> body-x: 1px + (parent.width - 3px) * Math.min(0.9, cell.offset / 127.0);
-                                    property <length> body-w: Math.min(parent.width, Math.max(2px, (parent.width - 3px) * Math.min(cell.length, 1.0 - Math.min(0.9, cell.offset / 127.0))));
+                                    property <length> body-w: Math.min(parent.width, Math.max(10px, (parent.width - 3px) * Math.min(cell.length, 1.0 - Math.min(0.9, cell.offset / 127.0))));
                                     if cell.hit: Rectangle {
                                         x: 0px; y: 0px; width: parent.width; height: parent.height;
                                         for r in cell-box.segments: Rectangle {
                                             x: cell-box.body-x + (cell-box.body-w / cell-box.segments) * r + 0.5px;
                                             width: Math.max(1px, cell-box.body-w / cell-box.segments - 1px);
                                             y: 2px + (1.0 - cell.velocity) * (parent.height - 4px);
-                                            height: Math.max(2px, cell.velocity * (parent.height - 4px));
-                                            border-radius: 1px;
+                                            height: Math.max(8px, cell.velocity * (parent.height - 4px));
+                                            border-radius: 0px;
                                             background: Theme.lanes[Math.mod(track.index, 8)].with-alpha(0.30 + 0.70 * cell.probability);
                                         }
                                     }
@@ -1554,23 +1782,48 @@ export component AppWindow inherits Window {
                                     if cell.hit && cell.probability < 1.0: Rectangle {
                                         x: 1px; y: 1px;
                                         width: parent.width - 3px; height: 2px;
-                                        border-radius: 1px;
+                                        border-radius: 0px;
                                         background: Theme.on-accent.with-alpha(0.9 * (1.0 - cell.probability));
                                     }
                                     // Manual edit markers: force-on bottom-right, force-off top-right.
                                     if cell.hit-override == 1: Rectangle {
                                         x: parent.width - 4px; y: parent.height - 4px; width: 3px; height: 3px;
-                                        border-radius: 1px; background: Theme.c2;
+                                        border-radius: 0px; background: Theme.c2;
                                     }
                                     if cell.hit-override == 2: Rectangle {
                                         x: parent.width - 4px; y: 1px; width: 3px; height: 3px;
-                                        border-radius: 1px; background: Theme.hi;
+                                        border-radius: 0px; background: Theme.hi;
                                     }
                                 }
                             }
                         }
+                        for b in root.bar-count: Rectangle {
+                            x: b * root.steps-per-bar * root.matrix-cell-width;
+                            width: 1px; height: parent.height;
+                            background: Theme.text-muted.with-alpha(0.38);
+                        }
+                        if root.cells <= 256: Rectangle {
+                            width: parent.width; height: parent.height; background: transparent;
+                            for i in root.beat-line-count: Rectangle {
+                                x: i * root.steps-per-beat * root.matrix-cell-width;
+                                width: 1px; height: parent.height;
+                                background: Theme.text-muted.with-alpha(0.22);
+                            }
+                        }
+                        if root.cells <= 64: Rectangle {
+                            width: parent.width; height: parent.height; background: transparent;
+                            for i in root.cells: Rectangle {
+                                x: i * root.matrix-cell-width;
+                                width: 1px; height: parent.height;
+                                background: Theme.border.with-alpha(0.22);
+                            }
+                        }
+                        Rectangle { y: parent.height - 1px; width: parent.width; height: 1px; background: Theme.border.with-alpha(0.45); }
                         xray-ta := TouchArea {
                             x: 0px; y: 0px; width: parent.width; height: parent.height;
+                            pointer-event(e) => {
+                                if (e.kind == PointerEventKind.down) { nav.focus(); }
+                            }
                             // `moved` means "dragging", not "hovering"; a plain TouchArea reports
                             // hover through has-hover and mouse-x, so watch those instead.
                             property <int> hovered-step: Math.max(0, Math.min(root.cells - 1,
@@ -1603,6 +1856,7 @@ export component AppWindow inherits Window {
                             background: transparent;
                             editor-ta := TouchArea {
                                 pointer-event(e) => {
+                                    if (e.kind == PointerEventKind.down) { nav.focus(); }
                                     let step = Math.floor(editor-ta.mouse-x / root.matrix-cell-width);
                                     let fraction = (editor-ta.mouse-x / root.matrix-cell-width) - step;
                                     root.hover-lane = track.index;
@@ -1637,55 +1891,95 @@ export component AppWindow inherits Window {
                     }
                 }
             }
+            MatrixBar {
+                horizontal-stretch: 1; height: 8px;
+                content-width: root.cells * root.matrix-cell-width;
+                viewport-width: matrix-scroll.width;
+                offset: root.matrix-x;
+                scrolled(x) => { root.matrix-x = -x; }
+            }
         }
-        HorizontalLayout {
-            height: 27px; spacing: 5px;
+        }
+        Rectangle { height: 1px; background: Theme.border; }
+        Rectangle { height: 6px; }
+        Rectangle {
+            height: 34px;
+            background: Theme.c1.with-alpha(0.04);
             HorizontalLayout {
-                spacing: 0px;
-                OptSlider { width: 205px; opt: root.opts[12]; mod-target: 14; changed(v) => { root.set-opt(12, v); } }
-                scope-gear := Rectangle {
-                    width: 25px; height: 25px; border-radius: 4px;
+                height: parent.height;
+                padding-top: 3px; padding-bottom: 3px;
+                spacing: 4px; alignment: center;
+                OptSlider { width: 300px; opt: root.opts[12]; mod-target: 14; changed(v) => { root.set-opt(12, v); } }
+                Rectangle {
+                    width: 24px; height: 24px;
                     background: root.scope-menu-open ? Theme.c2 : (scope-touch.has-hover ? Theme.control-hover : Theme.control);
-                    Text { text: "⚙"; color: root.scope-menu-open ? Theme.on-accent : Theme.text; font-size: Type.glyph-small; horizontal-alignment: center; vertical-alignment: center; }
+                    Path { x: 6px; y: 6px; width: 12px; height: 12px; viewbox-width: 12; viewbox-height: 12; commands: "M1 3 H11 M1 6 H11 M1 9 H11 M4 2 V4 M8 5 V7 M3 8 V10"; fill: transparent; stroke: root.scope-menu-open ? Theme.on-accent : Theme.text; stroke-width: 1.1px; }
                     scope-touch := TipTouch { hint: "Toggle this group for RANDOMIZE";
                         clicked => {
                             root.scope-menu-open = !root.scope-menu-open;
                             if (root.scope-menu-open) {
-                                root.scope-menu-x = scope-gear.absolute-position.x + scope-gear.width - 160px;
-                                root.scope-menu-y = scope-gear.absolute-position.y - 118px;
+                                root.scope-menu-x = scope-touch.absolute-position.x + scope-touch.width - 160px;
+                                root.scope-menu-y = scope-touch.absolute-position.y - 118px;
                             }
                         }
                     }
                 }
-            }
-            OptSlider { width: 230px; opt: root.opts[10]; mod-target: 12; changed(v) => { root.set-opt(10, v); } }
-            Rectangle { horizontal-stretch: 1; }
-            Rectangle {
-                width: 96px; height: 24px; border-radius: 4px;
-                background: export-touch.has-hover ? Theme.c2 : Theme.control;
-                Text { text: "EXPORT MIDI"; color: export-touch.has-hover ? Theme.on-accent : Theme.text; font-size: Type.caption; horizontal-alignment: center; vertical-alignment: center; }
-                export-touch := TipTouch { hint: "Write one loop as a Standard MIDI File"; clicked => { root.export-midi(); } }
+                OptSlider { width: 320px; opt: root.opts[10]; mod-target: 12; changed(v) => { root.set-opt(10, v); } }
+                Rectangle { horizontal-stretch: 1; }
+                Rectangle {
+                    width: 104px; height: 24px;
+                    background: export-touch.has-hover ? Theme.c1 : transparent;
+                    border-width: 1px; border-color: Theme.c1;
+                    Text { x: 9px; width: parent.width - 38px; height: parent.height; text: "EXPORT MIDI"; color: export-touch.has-hover ? Theme.on-accent : Theme.c1; font-size: Type.label; letter-spacing: 0.8px; vertical-alignment: center; }
+                    Rectangle { x: parent.width - 26px; y: 2px; width: 24px; height: 20px; background: export-touch.has-hover ? Theme.on-accent : Theme.c1; }
+                    Path { x: parent.width - 19px; y: 6px; width: 12px; height: 12px; viewbox-width: 12; viewbox-height: 12; commands: "M6 1 V7.5 M3.5 5 L6 7.5 L8.5 5 M1.5 9.5 V11 H10.5 V9.5"; fill: transparent; stroke: export-touch.has-hover ? Theme.c1 : Theme.on-accent; stroke-width: 1.1px; }
+                    export-touch := TipTouch { width: parent.width; height: parent.height; hint: "Write one loop as a Standard MIDI File"; clicked => { root.export-midi(); } }
+                }
             }
         }
-        // Thin status strip: hover descriptions and edit/export feedback live here, clear of the
-        // pointer and out of the header. Keep the inset and alignment identical to nelody seq.
         Rectangle {
-            height: 20px; border-radius: 3px;
+            height: 20px;
             background: Theme.surface.with-alpha(0.55);
-            border-width: 1px; border-color: Theme.border.with-alpha(0.7);
-            Text {
-                x: 8px; width: parent.width - 16px; height: parent.height;
-                text: HoverTip.text != ""
-                    ? HoverTip.text
-                    : (root.mod-status != ""
-                        ? root.mod-status
-                        : (root.export-status != ""
-                            ? root.export-status
-                            : "height = velocity · width = gate · opacity = probability · segments = ratchet · drag GATE to edit"));
-                color: HoverTip.text != "" ? Theme.text : Theme.text-muted;
-                font-size: Type.caption; horizontal-alignment: left; vertical-alignment: center; overflow: elide;
+            HorizontalLayout {
+                padding-left: 8px; padding-right: 8px; spacing: 8px;
+                Text {
+                    horizontal-stretch: 1; height: parent.height;
+                    text: HoverTip.text != ""
+                        ? HoverTip.text
+                        : (root.mod-status != ""
+                            ? root.mod-status
+                            : (root.export-status != ""
+                                ? root.export-status
+                                : "height = velocity · width = gate · opacity = probability · segments = ratchet · drag GATE to edit"));
+                    color: HoverTip.text != "" ? Theme.text : Theme.text-muted;
+                    font-size: Type.caption; horizontal-alignment: left; vertical-alignment: center; overflow: elide;
+                }
+                Text {
+                    height: parent.height; vertical-alignment: center;
+                    text: root.steps >= root.max-steps - 0.5
+                        ? "\{root.cells} STEPS · \{root.bar-count} \{root.bars-label()} · MAX \{Math.round(root.max-steps)}"
+                        : "\{root.cells} STEPS · \{root.bar-count} \{root.bars-label()}";
+                    color: Theme.text-muted; font-size: Type.caption;
+                }
+                Rectangle { width: 1px; height: 10px; background: Theme.border; }
+                Rectangle {
+                    width: 14px; height: 14px; border-width: 1px; border-color: Theme.border;
+                    Text { width: parent.width; height: parent.height; text: "R"; color: Theme.text; font-size: Type.label; horizontal-alignment: center; vertical-alignment: center; }
+                }
             }
         }
+        }
+    }
+
+    // The rail is a root-level overlay, not a child of the nav layout, so no parent can centre
+    // it. It stays on the window's left border under popups and above the main content.
+    TickRail {
+        x: 0px; y: 0px; width: 34px; height: root.base-height;
+        current: root.mode;
+        names: root.mode-names;
+        order: root.rail-order;
+        selected(i) => { root.set-mode(i); }
+        scrolled(delta) => { root.step-mode(delta); }
     }
 
     // Floating LFO number follows the pointer while a modulation point is dragged.
@@ -1701,7 +1995,7 @@ export component AppWindow inherits Window {
     if root.mode-menu-open: Rectangle {
         x: 0px; y: 0px; width: root.base-width; height: root.base-height;
         background: #00000044;
-        TouchArea { clicked => { root.mode-menu-open = false; } }
+        TouchArea { clicked => { root.mode-menu-open = false; nav.focus(); } }
     }
     if root.mode-menu-open: ModeDropdown {
         x: Math.min(root.mode-menu-x, root.base-width - 460px);
@@ -1715,7 +2009,7 @@ export component AppWindow inherits Window {
     if root.settings-x < root.base-width: Rectangle {
         x: 0px; y: 0px; width: root.base-width; height: root.base-height;
         background: #00000066;
-        TouchArea { clicked => { root.settings-open = false; } }
+        TouchArea { clicked => { root.settings-open = false; nav.focus(); } }
     }
     Rectangle {
         // Parked off-window, so it must leave the tab order and the AT tree entirely; tying
@@ -1730,15 +2024,15 @@ export component AppWindow inherits Window {
             HorizontalLayout {
                 height: 24px;
                 Text { text: "SETTINGS"; color: Theme.c1; font-size: Type.title; font-weight: 700; vertical-alignment: center; }
-                Rectangle { width: 74px; height: 24px; border-radius: 4px; background: close-settings.has-hover ? Theme.hi : Theme.control; Text { text: "CLOSE"; color: close-settings.has-hover ? Theme.on-accent : Theme.text; font-size: Type.caption; horizontal-alignment: center; vertical-alignment: center; } close-settings := TipTouch { hint: "Close settings"; clicked => { root.settings-open = false; } } }
+                Rectangle { width: 74px; height: 24px; border-radius: 0px; background: close-settings.has-hover ? Theme.hi : Theme.control; Text { text: "CLOSE"; color: close-settings.has-hover ? Theme.on-accent : Theme.text; font-size: Type.caption; horizontal-alignment: center; vertical-alignment: center; } close-settings := TipTouch { hint: "Close settings"; clicked => { root.settings-open = false; } } }
             }
             Text { text: "COLOUR THEME"; color: Theme.text-muted; font-size: Type.caption; font-weight: 700; letter-spacing: 0.5px; }
-            Selector { options: ["Sketch", "Neon", "Lava", "Forest"]; current: root.theme-index; text-size: Type.caption; selected(i) => { root.set-theme(i); } }
+            Selector { options: ["Amber", "Ice", "Magenta", "Cyan"]; current: root.theme-index; text-size: Type.caption; selected(i) => { root.set-theme(i); } }
             Text { text: "STARTING POINTS"; color: Theme.text-muted; font-size: Type.caption; font-weight: 700; letter-spacing: 0.5px; }
             HorizontalLayout {
                 spacing: 3px; height: 24px;
                 for i in root.preset-names.length: Rectangle {
-                    width: (parent.width - 15px) / 6; height: 24px; border-radius: 3px;
+                    width: (parent.width - 15px) / 6; height: 24px; border-radius: 0px;
                     background: preset-touch.has-hover ? Theme.c2 : Theme.control;
                     Text { text: root.preset-names[i]; color: preset-touch.has-hover ? Theme.on-accent : Theme.text; font-size: Type.caption; horizontal-alignment: center; vertical-alignment: center; overflow: elide; }
                     preset-touch := TipTouch { hint: "Load this starting-point preset into the host parameters"; clicked => { root.apply-preset(i); } }
@@ -1749,7 +2043,7 @@ export component AppWindow inherits Window {
             Text { text: "STEP SPACING"; color: Theme.text-muted; font-size: Type.caption; font-weight: 700; letter-spacing: 0.5px; }
             // Turning rounding off lets the loop wrap between grid cells and drift against the grid.
             Rectangle {
-                height: 26px; border-radius: 4px;
+                height: 26px; border-radius: 0px;
                 background: root.round-steps ? Theme.c1.with-alpha(0.8) : (round-touch.has-hover ? Theme.control-hover : Theme.control);
                 Text {
                     x: 8px; width: parent.width - 16px;
@@ -1769,15 +2063,15 @@ export component AppWindow inherits Window {
             Text { text: "Max steps applies immediately; no restart is needed."; color: Theme.text-muted; font-size: Type.value; }
             Text { text: "INTERFACE"; color: Theme.text-muted; font-size: Type.caption; font-weight: 700; letter-spacing: 0.5px; }
             Rectangle {
-                height: 26px; border-radius: 4px;
+                height: 26px; border-radius: 0px;
                 background: root.reduce-motion ? Theme.c1 : (motion-touch.has-hover ? Theme.control-hover : Theme.control);
                 Text { x: 8px; width: parent.width - 16px; text: root.reduce-motion ? "REDUCE MOTION: ON" : "REDUCE MOTION: OFF"; color: root.reduce-motion ? Theme.on-accent : Theme.text; font-size: Type.caption; vertical-alignment: center; }
-                motion-touch := TipTouch { hint: "Skip panel slides and node tweens"; clicked => { root.toggle-reduce-motion(); } }
+                motion-touch := TipTouch { hint: "Skip panel slides, generate bloom and node tweens"; clicked => { root.toggle-reduce-motion(); } }
             }
-            Text { text: "Stops the drawing-panel tweens and the panel slide animations."; color: Theme.text-muted; font-size: Type.value; wrap: word-wrap; }
+            Text { text: "Stops the drawing-panel tweens, the drawer slide and the generate bloom."; color: Theme.text-muted; font-size: Type.value; wrap: word-wrap; }
             Text { text: "TECHNICAL SUPPORT"; color: Theme.text-muted; font-size: Type.caption; font-weight: 700; letter-spacing: 0.5px; }
             Rectangle {
-                height: 26px; border-radius: 4px;
+                height: 26px; border-radius: 0px;
                 background: root.logging-on ? Theme.c1 : (logging-touch.has-hover ? Theme.control-hover : Theme.control);
                 Text { x: 8px; width: parent.width - 16px; text: root.logging-on ? "LOGGING: ON (nrum-seq.log)" : "LOGGING: OFF"; color: root.logging-on ? Theme.on-accent : Theme.text; font-size: Type.caption; vertical-alignment: center; }
                 logging-touch := TipTouch { hint: "Write parameter snapshots to nrum-seq.log"; clicked => { root.toggle-logging(); } }
@@ -1785,7 +2079,7 @@ export component AppWindow inherits Window {
             Text { text: "Writes mode and parameter snapshots to nrum-seq.log in your home folder."; color: Theme.text-muted; font-size: Type.value; wrap: word-wrap; }
             Text { text: "MIDI EXPORT FOLDER"; color: Theme.text-muted; font-size: Type.caption; font-weight: 700; letter-spacing: 0.5px; }
             Rectangle {
-                height: 26px; border-radius: 4px;
+                height: 26px; border-radius: 0px;
                 background: Theme.control; border-width: 1px; border-color: Theme.border;
                 midi-input := TextInput {
                     x: 6px; width: parent.width - 12px; height: parent.height;
@@ -1831,7 +2125,6 @@ export component AppWindow inherits Window {
             }
         }
     }
-    }
     // Outside-click catcher for the dropdowns; declared before all popup rows so it cannot cover them.
     if root.clock-menu-open || root.wave-menu-open || root.scope-menu-open || root.edit-menu-open: Rectangle {
         x: 0px; y: 0px; width: root.base-width; height: root.base-height;
@@ -1848,14 +2141,14 @@ export component AppWindow inherits Window {
         x: Math.min(root.edit-menu-x, root.base-width - 300px);
         y: Math.min(root.edit-menu-y, root.base-height - 148px);
         width: 292px; height: 140px;
-        border-radius: 4px; background: Theme.surface;
+        border-radius: 0px; background: Theme.surface;
         border-width: 1px; border-color: Theme.border;
         drop-shadow-blur: 12px; drop-shadow-color: #00000055; drop-shadow-offset-y: 3px;
         GridLayout {
             padding: 6px; spacing: 4px;
             for i in 8: Rectangle {
                 row: i / 2; col: Math.mod(i, 2);
-                height: 28px; border-radius: 3px;
+                height: 28px; border-radius: 0px;
                 background: root.edit-mode == i ? Theme.c2.with-alpha(0.35) : (edit-touch.has-hover ? Theme.control-hover : Theme.control);
                 Text {
                     width: parent.width;
@@ -1883,13 +2176,13 @@ export component AppWindow inherits Window {
         x: root.wave-menu-x; y: root.wave-menu-y;
         width: root.wave-menu-target == 0 ? 190px : 160px;
         height: root.wave-paths.length * 26px + 8px;
-        border-radius: 4px; background: Theme.surface;
+        border-radius: 0px; background: Theme.surface;
         border-width: 1px; border-color: Theme.border;
         drop-shadow-blur: 12px; drop-shadow-color: #00000055; drop-shadow-offset-y: 3px;
         VerticalLayout {
             padding: 4px; spacing: 2px;
             for i in root.wave-paths.length: Rectangle {
-                height: 24px; border-radius: 3px;
+                height: 24px; border-radius: 0px;
                 background: (root.wave-menu-target == 0 && i == root.osc-wave)
                     || (root.wave-menu-target == 1 && i == root.lfo1-wave)
                     || (root.wave-menu-target == 2 && i == root.lfo2-wave)
@@ -1921,7 +2214,7 @@ export component AppWindow inherits Window {
     if root.scope-menu-open: Rectangle {
         x: root.scope-menu-x; y: root.scope-menu-y;
         width: 160px; height: 112px;
-        border-radius: 4px; background: Theme.surface;
+        border-radius: 0px; background: Theme.surface;
         border-width: 1px; border-color: Theme.border;
         drop-shadow-blur: 12px; drop-shadow-color: #00000055; drop-shadow-offset-y: 3px;
         VerticalLayout {
@@ -1949,7 +2242,7 @@ export component AppWindow inherits Window {
         x: Math.max(6px, Math.min(ModHover.x, root.base-width - 326px));
         y: Math.min(ModHover.y + 2px, root.base-height - 26px);
         width: 320px; height: 22px;
-        border-radius: 4px; background: Theme.surface;
+        border-radius: 0px; background: Theme.surface;
         border-width: 1px; border-color: Theme.c3;
         drop-shadow-blur: 10px; drop-shadow-color: #00000055; drop-shadow-offset-y: 3px;
         Text {
