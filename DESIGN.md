@@ -20,6 +20,14 @@ colors:
   on-phosphor: "#071012"
   scrim: "#00000044"
   scrim-strong: "#00000066"
+  lane-1: "#6ff7d4"
+  lane-2: "#ffb44f"
+  lane-3: "#5aa8ff"
+  lane-4: "#ff6bd6"
+  lane-5: "#ffc45c"
+  lane-6: "#ff5d45"
+  lane-7: "#a7f3e8"
+  lane-8: "#b48ef0"
 typography:
   poster:
     fontFamily: "system-ui, sans-serif"
@@ -128,7 +136,7 @@ phosphor is the only saturated light in the room; the rest is graphite, hairline
 type.
 
 The fixed 860x768 instrument is divided by work, not by cards: a 34px generator tick rail, a 58px
-banner, a 472px phase field beside a 340px parameter rack, the eight-lane signal band, one action
+banner, a 318px phase field beside a 470px parameter rack, the eight-lane signal band, one action
 row and one status strip. The field owns the air. The rack is deliberately dense; it is read down
 the column like an instrument panel, not scanned like a dashboard.
 
