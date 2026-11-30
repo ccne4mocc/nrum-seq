@@ -7,7 +7,7 @@
 desktop
 
 <!-- The schema's values are web/ios/android/adaptive. This product is a native desktop
-     CLAP/VST3 plug-in with a fixed 860x768 Slint editor; no browser surface exists. -->
+     CLAP/VST3 plug-in with an 860x768 base Slint canvas (60–100% scale); no browser surface exists. -->
 
 ## Users
 
@@ -43,10 +43,12 @@ live visualization are the product.
 - Runs as a CLAP and VST3 plug-in inside a DAW, before a drum sampler or drum rack. It emits MIDI
   events, never audio; inserted without an instrument downstream it is silent by design.
 - Linux is the primary target. Windows builds are experimental. No macOS bundle is produced.
-- Host coverage: bundle build and Carla CLAP/VST3 discovery pass; REAPER and Carla load, editor
-  and MIDI paths are still untested (see `docs/HOST_VERIFICATION.md`). The shipped 1.0.x identity
-  is `com.nrumseq.nrumseq` (CLAP) and `nrum-seq` (VST3).
-- The editor is a fixed 860x768 logical-pixel window, pointer-first but fully keyboard-operable.
+- Host coverage: manual smoke tests pass in REAPER and Bitwig on Linux and Windows, and Ardour on
+  Linux; Carla discovery passes, but its editor/MIDI paths are untested. See
+  `docs/HOST_VERIFICATION.md`. The shipped identity is `com.nrumseq.nrumseq` (CLAP) and
+  `nrum-seq` (VST3).
+- The editor is an 860x768 logical-pixel canvas, scaled 60–100% in Settings, pointer-first but
+  fully keyboard-operable.
 - Patterns are recalled with the project through host state; parameters are automatable; a loop
   can be exported as a Standard MIDI File.
 - Real-time constraints: the audio/MIDI path must not allocate, lock, do file I/O or run
@@ -54,8 +56,8 @@ live visualization are the product.
 
 ## Capabilities and Constraints
 
-- 40 generators in nine families (rhythm, stochastic, chaos/physics, fractal, cellular, geometric,
-  number theory, music theory, with the Acid family inherited from nelody seq).
+- 40 generators in eight families (rhythm, stochastic, chaos/physics, fractal, cellular,
+  geometric, number theory, music theory). The Acid group is empty here; it belongs to nelody seq.
 - Eight lanes, each with note, velocity, density, phase and enable; GM-style defaults.
 - Grid from 1 to a configurable 1024-step ceiling (64-1024, default 256).
 - Per-step overlay for hit, probability, accent, ratchet (max 4), microtiming (positive delays
@@ -70,10 +72,11 @@ live visualization are the product.
 - No screen-reader tree: roles and labels are declared but the vendored Slint backend emits
   nothing. Keyboard operation and visible focus are complete. Treated as a decided gap for this
   release, not an open bug.
-- Fixed 860x768 window that follows the host scale factor; no size preference of its own. MIDI
-  export writes one loop into a per-user folder (`~/Music/nrum-seq`, or
-  `%USERPROFILE%\Music\nrum-seq` on Windows) by default; the folder is editable in Settings and
-  stored with the user settings. There is no host project-path API.
+- 860x768 logical canvas that follows the host scale factor and the 60–100% editor scale preset;
+  the optional LFO rack adds 94px. There is no free-form resize. MIDI export writes one loop into
+  a per-user folder (`~/Music/nrum-seq`, or `%USERPROFILE%\Music\nrum-seq` on Windows) by default;
+  the folder is editable in Settings and stored with the user settings. There is no host
+  project-path API.
 
 ## Brand Commitments
 
@@ -94,9 +97,6 @@ live visualization are the product.
 - `docs/ACCESSIBILITY.md` — what keyboard support covers and why screen readers do not.
 - `docs/HOST_VERIFICATION.md`, `docs/RELEASE_CHECKLIST.md` — what has actually been tested.
 - `assets/nrum-seq.gif`, `assets/og.png` — real captures of the running editor.
-- A stored critique at `.impeccable/critique/2026-11-12T11-45-21Z__ui-app-slint.md` scoring the
-  surface 22/40. Its target path is `_nDrums/ui/app.slint`, the project's former directory name
-  (now `nrun/`), so it is a measurement of this repository.
 - Absent: no user interviews, no analytics, no customer quotes, no pricing, no macOS evidence.
   Do not fabricate any of them.
 
@@ -116,5 +116,5 @@ live visualization are the product.
 
 Keyboard operation is complete and tested: Tab order, visible focus ring, window shortcuts, and a
 matrix cursor with a status-strip readout. Reduced motion is a user-global preference that zeroes
-panel tweens and slides. Screen-reader output is a decided gap for this release. The fixed
-860x768 editor is the current constraint; only the host scale factor is applied.
+panel tweens and slides. Screen-reader output is a decided gap for this release. The 860x768
+logical canvas is the base; the host scale factor and the 60–100% editor preset are applied on top.

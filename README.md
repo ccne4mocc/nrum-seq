@@ -38,7 +38,11 @@ This plugin grew out of lot of interessents in the last years, especially by sta
 
 The basis for this project were lot of other side projects/works and linux music projects, which brought me to the point to use my former IT experience to get back a bit into project/product management/building & coding and use opencode to concretize and merge my sideproject mess & ideas into these 2 plugins. Cause I didn't plan to come so far from smaller Projects and also uncertain to even publish, I messed up to have a cleaner longer history but whatever...
 
-Everything is deterministic and bounded for a given parameter snapshot and seed, so a pattern can be recalled, automated and exported. It allows for basic midi pattern creation out base pattern application, aswell as polymetric and polyrythm methods (no choose options at the moment for polyrythm/polymeter timing modes), acid slides, mode-pattern corresponding parameter modulation (still some infos/descriptions open to do for in-plugin clarity). 
+Everything is deterministic and bounded for a given parameter snapshot and seed, so a pattern can
+be recalled, automated and exported. It supports base-pattern generation, polymetric and
+polyrhythmic methods (there is no separate polymeter/polyrhythm timing-mode picker yet),
+lane-level phase and velocity shaping, and mode-aware parameter modulation (some descriptions are
+still being filled in inside the plug-in).
 High step ceiling to have fun with the *ähem* deterministic drawing / visualization 
 try for some first funny eye-brain-shenanigan moments: 
 - raised-cos threshold: with heigh steps/envelope cycle values,
@@ -172,8 +176,8 @@ The bundle command writes CLAP and VST3 builds under `target/bundled/`.
 
 The `nice-plug` dependency is pinned to a commit in the
 [`ccne4mocc/nice-plug`](https://github.com/ccne4mocc/nice-plug) fork. It carries state-loading
-and Carla activation fixes that the crates.io `0.4.x` line does not. See
-[`docs/MIGRATION_nice-plug.md`](docs/MIGRATION_nice-plug.md) for the details.
+and Carla activation fixes that the crates.io `0.4.x` line does not. See the Dependencies
+section of [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) for the details.
 
 ### Windows
 
@@ -203,11 +207,12 @@ The 1.0.x line uses the host identity `com.nrumseq.nrumseq` (CLAP) and `nrum-seq
 
 - `clap-validator` passes 33 tests with 11 skipped and 0 failures on the pinned `nice-plug`
   fork; host-side state round-trips still need manual verification.
-- Manual host smoke tests pass for v1.0.6 on Windows 11 (Bitwig Studio and REAPER; CLAP and VST3;
-  MinGW build) and on CachyOS Linux (Ardour VST3; Bitwig Studio and REAPER, CLAP and VST3).
+- Automated tests pass for v1.0.7. Manual host smoke tests were last run for v1.0.6 on Windows 11
+  (Bitwig Studio and REAPER; CLAP and VST3; MinGW build) and on CachyOS Linux (Ardour VST3;
+  Bitwig Studio and REAPER, CLAP and VST3); they were not repeated for 1.0.7.
 - REAPER's bridged VST3 editor path is a known failure mode; run unbridged.
 - macOS is not configured.
-- Fixed logical UI size (860×768 at 100%), with a 60–100% editor scale in Settings.
+- Logical UI size is 860×768 at 100%, with a 60–100% editor scale in Settings.
 - Screen readers are a decided gap for this release: the controls declare roles and labels, but the
   vendored Slint backend produces no accessibility tree. Keyboard operation and visible focus are
   complete; see `docs/ACCESSIBILITY.md`.

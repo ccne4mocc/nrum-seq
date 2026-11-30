@@ -135,7 +135,7 @@ parameter faders, and a signal band along the foot that records what the algorit
 phosphor is the only saturated light in the room; the rest is graphite, hairline rules and measured
 type.
 
-The fixed 860x768 instrument is divided by work, not by cards: a 34px generator tick rail, a 58px
+The 860x768 instrument (at 100%) is divided by work, not by cards: a 34px generator tick rail, a 58px
 banner, a 318px phase field beside a 470px parameter rack, the eight-lane signal band, one action
 row and one status strip. The field owns the air. The rack is deliberately dense; it is read down
 the column like an instrument panel, not scanned like a dashboard.
@@ -215,7 +215,7 @@ formula.
 size is a hierarchy failure. Use case and tone, not size, for everything else.
 
 ## Layout
-A fixed 860x768 canvas. A 34px tick rail runs the full height on the left; the content starts at
+An 860x768 canvas at 100%. A 34px tick rail runs the full height on the left; the content starts at
 50px. The banner holds the wordmark, the generator name and the one action row; a second line
 carries the channel, the host sync and the clock. Below it, the 318px phase field takes 40% of the
 content width, an 8px gutter separates it from the 470px fader rack. The eight-lane signal band
@@ -288,7 +288,7 @@ grammar, not a card.
 - **Do** use phosphor for data and state only; keep the chrome graphite.
 - **Do** give every lane its own phosphor ink and repeat it in the field and the signal band.
 - **Do** let the generator name be the only large type.
-- **Do** keep the fixed 860x768 placement; the window is the instrument.
+- **Do** keep the 860x768 base placement; the window is the instrument at every scale preset.
 ### Don't:
 - **Don't** use neon glow, gradients, glass, brushed metal or fake screws.
 - **Don't** round a corner; 0px is the only radius, except plot nodes.

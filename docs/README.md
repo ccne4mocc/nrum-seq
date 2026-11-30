@@ -20,7 +20,6 @@ research.
 | [`HOST_VERIFICATION.md`](HOST_VERIFICATION.md) | What has actually been tested, and what is still untested |
 | [`RELEASE_CHECKLIST.md`](RELEASE_CHECKLIST.md) | Build, validator and host smoke-test checklist |
 | [`CHANGELOG.md`](CHANGELOG.md) | Release notes |
-| [`MIGRATION_nice-plug.md`](MIGRATION_nice-plug.md) | Why the nice-plug fork is pinned and what the migration changed |
 
 ## Research and backlog
 

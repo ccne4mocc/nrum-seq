@@ -5,9 +5,8 @@ is recorded in [`CHANGELOG.md`](CHANGELOG.md), not here.
 
 ## Hosts and release
 
-- Run the full smoke test in at least one native Linux CLAP host and one native Linux VST3 host.
-- Verify on real Windows hardware. The MinGW build works under Wine/REAPER; MSVC, real Windows and
-  REAPER's bridged VST3 editor path remain untested or known-bad.
+- Verify the MSVC bundle produced by CI on real Windows; the MinGW bundle is already verified.
+- Verify REAPER's bridged VST3 editor path, which is a known failure mode.
 - Verify macOS if a build is ever configured.
 - Test several hosts: VST3 MIDI-only routing and CLAP note-effect routing vary by host.
 - Manually verify state save/load and host preset round-trips in REAPER and Bitwig.
@@ -25,7 +24,7 @@ is recorded in [`CHANGELOG.md`](CHANGELOG.md), not here.
 - User-defined, versioned preset files. The built-in starting points already write ordinary host
   parameters.
 - Named sampler maps (GM or user-defined) instead of only showing MIDI note numbers.
-- Responsive layout, keyboard accessibility, high-DPI scaling and editor open/close lifecycle.
+- Screen-reader accessibility tree; the vendored Slint backend emits none.
 - Chaotic maps such as circle and tent as separate modes only if each has a genuinely different
   control and view.
 

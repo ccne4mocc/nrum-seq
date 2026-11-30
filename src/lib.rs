@@ -818,6 +818,12 @@ fn regeneration_cycle_at(step_index: i64, loop_length: f64, every: i64, last: Op
     if cycle > 0 && cycle.rem_euclid(every) == 0 && last != Some(cycle) { Some(cycle) } else { None }
 }
 
+/// Automatic regeneration/randomization interval. A base of 0 is a hard off: LFO modulation may
+/// vary an interval that is already enabled, but it cannot switch the feature on.
+fn automatic_interval(base: i32, modulated: i32) -> i64 {
+    if base <= 0 { 0 } else { modulated.max(0) as i64 }
+}
+
 /// Grid cell for step `k` in a loop of `length` steps. Fractional lengths wrap mid-cell, so each
 /// cycle starts later and the pattern drifts against the grid.
 fn step_index(k: i64, length: f64) -> i64 {
@@ -1046,8 +1052,9 @@ impl Plugin for NrumSeq {
         let s1 = end * spb;
         // A swung step can fall beyond this block; carry the cursor instead of re-deriving it.
         let schedule_start = p.schedule_at_with(clock_start, lfo_on);
-        let every = schedule_start.regenerate_every.max(0) as i64;
-        let randomize_every = schedule_start.randomize_after.max(0) as i64;
+        let every = automatic_interval(p.regenerate_every.value(), schedule_start.regenerate_every);
+        let randomize_every =
+            automatic_interval(p.randomize_after_lengths.value(), schedule_start.randomize_after);
         let carried_step = self.next_step;
         let mut k = resume_cursor(carried_step, transport_jump, start, end, spb);
         let mut sub = if carried_step == Some(k) { self.next_sub } else { 0 };
@@ -1724,7 +1731,7 @@ mod tests {
         // These strings are project state and host scan identity. Changing one breaks sessions.
         assert_eq!(<NrumSeq as Plugin>::NAME, "nrum seq");
         assert_eq!(<NrumSeq as Plugin>::VENDOR, contact::AUTHOR);
-        assert_eq!(<NrumSeq as Plugin>::VERSION, "1.0.6");
+        assert_eq!(<NrumSeq as Plugin>::VERSION, "1.0.7");
         assert_eq!(<NrumSeq as ClapPlugin>::CLAP_ID, "com.nrumseq.nrumseq");
         assert_eq!(<NrumSeq as Vst3Plugin>::VST3_CLASS_ID, *b"nrum-seq\0\0\0\0\0\0\0\0");
     }
@@ -1846,7 +1853,7 @@ mod tests {
     #[test]
     fn cyan_is_the_fresh_default_theme() {
         assert_eq!(DrumParams::default().theme.value(), Theme::Cyan);
-        assert_eq!(<NrumSeq as Plugin>::VERSION, "1.0.6");
+        assert_eq!(<NrumSeq as Plugin>::VERSION, "1.0.7");
     }
 
     #[test]
@@ -1868,6 +1875,14 @@ mod tests {
     fn auto_randomization_defaults_to_off() {
         let p = DrumParams::default();
         assert_eq!(p.randomize_after_lengths.value(), 0);
+    }
+
+    #[test]
+    fn zero_automatic_intervals_stay_off_under_modulation() {
+        assert_eq!(automatic_interval(0, 128), 0);
+        assert_eq!(automatic_interval(0, -5), 0);
+        assert_eq!(automatic_interval(2, 8), 8);
+        assert_eq!(automatic_interval(2, -8), 0);
     }
 
     #[test]

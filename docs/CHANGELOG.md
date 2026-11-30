@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.0.7 — Playback parity and release hygiene
+
+- Automatic regeneration and randomization stay off when their base interval is `0`, even if an
+  LFO is linked to the interval target.
+- The release workflow waits for the Linux/Windows test jobs and the MSRV check before bundling,
+  so a failed test cannot publish a release.
+- Global settings are written through a unique temporary file and renamed into place, preventing
+  two open editors from leaving a truncated `settings.json`.
+- MIDI export filenames include the process id and nanosecond timestamp, so two instances cannot
+  overwrite each other's file.
+- The vendored editor backend no longer writes a debug line to the temp directory on every frame.
+- Documentation and repository cleanup: corrected the resize/scale contract, settings list, mode
+  counts and verification notes; removed the stale nice-plug migration note; untracked the local
+  `.impeccable/` design-tool state; replaced personal test-fixture paths with neutral names.
+
 ## 1.0.6 — Mode order
 
 - The host Generation Mode list now follows the numbered rail and grouped selector: 01 Euclidean
