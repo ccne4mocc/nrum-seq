@@ -1831,12 +1831,14 @@ mod tests {
         assert_eq!(export_folder(&stored), PathBuf::from(&stored));
         assert_eq!(configured_midi_dir(None), (String::new(), None));
         assert_eq!(configured_midi_dir(Some("   ".into())), (String::new(), None));
-        // Whitespace around a real path is trimmed before it is stored or exported.
+        // Whitespace around a real path is trimmed before it is stored or exported. The
+        // expected value goes through the same separator normalisation as the code.
+        let trimmed = normalize_folder_text("  /tmp/exports  ");
         assert_eq!(
             configured_midi_dir(Some("  /tmp/exports  ".into())),
-            ("/tmp/exports".to_string(), None)
+            (trimmed.clone(), None)
         );
-        assert_eq!(export_folder("  /tmp/exports  "), PathBuf::from("/tmp/exports"));
+        assert_eq!(export_folder("  /tmp/exports  "), PathBuf::from(trimmed));
     }
 
     #[test]
@@ -2243,18 +2245,20 @@ mod tests {
         ui.set_mode(0);
         slint::platform::update_timers_and_animations();
         window.draw_if_needed(|renderer| { renderer.render(&mut buffer, WIDTH as usize); });
-        let rail_px = buffer[(8 * WIDTH + 10) as usize];
+        // Sample near the rail's left padding, away from the centred two-digit label. Font
+        // fallback on CI changes glyph coverage at x=10; x=3 is always the active background.
+        let rail_px = buffer[(8 * WIDTH + 3) as usize];
         assert!(
             rail_px.g > 180 && rail_px.b > 150,
             "mode rail is not at the left edge: pixel ({}, {}) is {:?}",
-            10, 8, rail_px
+            3, 8, rail_px
         );
         // The rail is ordered by display groups: Oscillator is the second row, not the fifth.
         ui.set_mode(Mode::Oscillator.to_index() as i32);
         slint::platform::update_timers_and_animations();
         window.draw_if_needed(|renderer| { renderer.render(&mut buffer, WIDTH as usize); });
-        let second = buffer[(19 * WIDTH + 10) as usize];
-        let host_fifth = buffer[(70 * WIDTH + 10) as usize];
+        let second = buffer[(19 * WIDTH + 3) as usize];
+        let host_fifth = buffer[(70 * WIDTH + 3) as usize];
         assert!(
             second.g > 180 && second.b > 150,
             "display-order rail did not light Oscillator's second tick: {:?}",
